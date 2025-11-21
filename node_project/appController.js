@@ -176,4 +176,13 @@ router.get("/get-users-by-skills", async (req, res) => {
   res.json({ data: tableContent });
 });
 
+router.get("/get-skills-with-higher-average-rating", async (req, res) => {
+  const {
+    rating,
+  } = req.query;
+
+  const tableContent = await appService(rating);
+  res.json({ data: tableContent });
+});
+
 module.exports = router;
