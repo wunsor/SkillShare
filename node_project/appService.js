@@ -218,7 +218,7 @@ async function insertIsAvailable(availableTime, availableDays, timeZone, userID)
           `INSERT INTO IsAvailable
            VALUES (AvailableTime, AvailableDate, Timezone,
                    UserID) VALUES (:availableTime, :availableDate, :timeZone, userID)`,
-          [parseInt(time), parseInt(date), timeZone, userID],
+          [parseInt(time), parseInt(date), timeZone, parseInt(userID)],
           { autoCommit: true },
         );
 
@@ -259,7 +259,7 @@ async function deleteSkill(userID, skillName) {
         FROM Learns
         WHERE UserID = :id
           AND SkillName = :skillName`,
-      [userID, skillName],
+      [parseInt(userID), skillName],
       { autoCommit: true },
     );
 
@@ -268,7 +268,7 @@ async function deleteSkill(userID, skillName) {
         FROM Teaches
         WHERE UserID = :id
           AND SkillName = :skillName`,
-      [userID, skillName],
+      [parseInt(userID), skillName],
       { autoCommit: true },
     );
 
@@ -328,6 +328,21 @@ async function getUsers(availableDay, skillName, userType) {
   }
 }
 
+async function getCertificates(userID) {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(`
+      SELECT c.CertificateID, c.Title, c.IssuedDate
+      FROM Users u,
+           Certificate c
+      WHERE u.UserID = c.UserID
+        AND u.UserID = :userID
+    `, [parseInt(userID)]);
+    return result.rows;
+  }).catch(() => {
+    return [];
+  });
+}
+
 module.exports = {
   testOracleConnection,
   fetchDemotableFromDb,
@@ -341,4 +356,6 @@ module.exports = {
   insertIsAvailable,
   updateUserName,
   deleteSkill,
+  getUsers,
+  getCertificates,
 };

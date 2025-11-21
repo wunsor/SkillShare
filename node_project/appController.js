@@ -143,7 +143,7 @@ router.get("/selected-users", async (req, res) => {
     availableDay,
     skillName,
     booleanIsTeacher,
-  } = req.body;
+  } = req.query;
 
   let userType;
   if (booleanIsTeacher === true) {
@@ -158,6 +158,15 @@ router.get("/selected-users", async (req, res) => {
   }
 
   const tableContent = await appService.getUsers(availableDay, skillName, userType);
+  res.json({ data: tableContent });
+});
+
+router.get("/certificates", async (req, res) => {
+  const {
+    userID,
+  } = req.query;
+
+  const tableContent = await appService.getCertificates(userID);
   res.json({ data: tableContent });
 });
 
