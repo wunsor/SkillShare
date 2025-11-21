@@ -203,6 +203,20 @@ async function createUser(id, name, phone, booleanIsTeacher, booleanIsLearner) {
   return true;
 }
 
+async function updateUser(id, name, phone) {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `UPDATE PhoneContact SET Name=:newName where name=:oldName`,
+      [newName, oldName],
+      { autoCommit: true }
+    );
+
+    return result.rowsAffected && result.rowsAffected > 0;
+  }).catch(() => {
+    return false;
+  });
+}
+
 module.exports = {
   testOracleConnection,
   fetchDemotableFromDb,
@@ -210,4 +224,6 @@ module.exports = {
   insertDemotable,
   updateNameDemotable,
   countDemotable,
+  createUser,
+  updateUser,
 };

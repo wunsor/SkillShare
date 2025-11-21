@@ -4,7 +4,8 @@
 cd "$(dirname "$0")"
 
 # Configure the oracle instant client env variable
-echo $DYLD_LIBRARY_PATH
+export DYLD_LIBRARY_PATH=/home/laptop3/schoolwork/ubc/repos/oracledb/instantclient_19_29:$DYLD_LIBRARY_PATH
+export LD_LIBRARY_PATH=/home/laptop3/schoolwork/ubc/repos/oracledb/instantclient_19_29:$DYLD_LIBRARY_PATH
 
 # Start Node application
-exec node server.js
+exec nodemon server.js

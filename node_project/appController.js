@@ -69,7 +69,8 @@ router.post("/create-user", async (req, res) => {
   const { id, name, phone, booleanIsTeacher, booleanIsLearner, availableDays } =
     req.body;
 
-  const insertResult = await appService.insertDemotable(
+  // TODO add available days in
+  const insertResult = await appService.createUser(
     id,
     name,
     phone,
@@ -82,6 +83,10 @@ router.post("/create-user", async (req, res) => {
   } else {
     res.status(500).json({ success: false });
   }
+});
+
+router.put("/update-user", async (req, res) => {
+  const { id, name, phone } = req.body;
 });
 
 module.exports = router;
