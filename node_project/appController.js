@@ -132,4 +132,10 @@ router.put("/update-user-name", async (req, res) => {
   }
 });
 
+router.delete("/delete-skill", async (req, res) => {
+  const { userID, skillName } = req.body;
+  await appService.deleteSkill(userID, skillName);
+  res.status(204);
+});
+
 module.exports = router;

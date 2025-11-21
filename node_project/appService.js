@@ -252,6 +252,34 @@ async function updateUserName(oldName, newName) {
   });
 }
 
+async function deleteSkill(userID, skillName) {
+  await withOracleDB(async (connection) => {
+    await connection.execute(
+      ` DELETE
+        FROM Learns
+        WHERE UserID = :id
+          AND SkillName = :skillName`,
+      [userID, skillName],
+      { autoCommit: true },
+    );
+
+    await connection.execute(
+      ` DELETE
+        FROM Teaches
+        WHERE UserID = :id
+          AND SkillName = :skillName`,
+      [userID, skillName],
+      { autoCommit: true },
+    );
+
+    return true;
+  }).catch(() => {
+    return false;
+  });
+
+  return null;
+}
+
 module.exports = {
   testOracleConnection,
   fetchDemotableFromDb,
@@ -264,4 +292,5 @@ module.exports = {
   insertUserType,
   insertIsAvailable,
   updateUserName,
+  deleteSkill,
 };
