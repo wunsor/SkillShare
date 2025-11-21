@@ -90,11 +90,12 @@ async function initiateDemotable() {
     }
 
     const result = await connection.execute(`
-            CREATE TABLE DEMOTABLE (
-                id NUMBER PRIMARY KEY,
-                name VARCHAR2(20)
-            )
-        `);
+      CREATE TABLE DEMOTABLE
+      (
+        id   NUMBER PRIMARY KEY,
+        name VARCHAR2(20)
+      )
+    `);
     return true;
   }).catch(() => {
     return false;
@@ -104,9 +105,10 @@ async function initiateDemotable() {
 async function insertDemotable(id, name) {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
-      `INSERT INTO DEMOTABLE (id, name) VALUES (:id, :name)`,
+      `INSERT INTO DEMOTABLE (id, name)
+       VALUES (:id, :name)`,
       [id, name],
-      { autoCommit: true }
+      { autoCommit: true },
     );
 
     return result.rowsAffected && result.rowsAffected > 0;
@@ -118,9 +120,11 @@ async function insertDemotable(id, name) {
 async function updateNameDemotable(oldName, newName) {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
-      `UPDATE DEMOTABLE SET name=:newName where name=:oldName`,
+      `UPDATE DEMOTABLE
+       SET name=:newName
+       where name = :oldName`,
       [newName, oldName],
-      { autoCommit: true }
+      { autoCommit: true },
     );
 
     return result.rowsAffected && result.rowsAffected > 0;
@@ -138,85 +142,6 @@ async function countDemotable() {
   });
 }
 
-// TODO allow available days to be passed in
-async function createUser(id, name, phone, booleanIsTeacher, booleanIsLearner) {
-  let userType = "";
-  if (booleanIsLearner) {
-    userType = "Learner";
-  }
-  if (booleanIsTeacher) {
-    userType = "Teacher";
-  }
-  if (userType === "") {
-    return false;
-  }
-
-  const insertPhoneContactRes = await withOracleDB(async (connection) => {
-    const result = await connection.execute(
-      `INSERT INTO ContactNames (Name, PhoneContact) VALUES (:name, :phoneContact)`,
-      [name, phone],
-      { autoCommit: true }
-    );
-
-    return result.rowsAffected && result.rowsAffected > 0;
-  }).catch(() => {
-    return false;
-  });
-
-  if (!insertPhoneContactRes) {
-    return false;
-  }
-
-  const insertUserRes = await withOracleDB(async (connection) => {
-    const result = await connection.execute(
-      `INSERT INTO Users (UserID, PhoneContact) VALUES (:id, :phoneContact)`,
-      [id, phone],
-      { autoCommit: true }
-    );
-
-    return result.rowsAffected && result.rowsAffected > 0;
-  }).catch(() => {
-    return false;
-  });
-
-  if (!insertUserRes) {
-    return false;
-  }
-
-  const insertUserTypeRes = await withOracleDB(async (connection) => {
-    // SQL injection is not possible as the values that userType can be is hardcoded
-    const result = await connection.execute(
-      `INSERT INTO ${userType} (UserID) VALUES (:id)`,
-      [id],
-      { autoCommit: true }
-    );
-
-    return result.rowsAffected && result.rowsAffected > 0;
-  }).catch(() => {
-    return false;
-  });
-
-  if (!insertUserTypeRes) {
-    return false;
-  }
-
-  return true;
-}
-
-async function updateUser(id, name, phone) {
-  return await withOracleDB(async (connection) => {
-    const result = await connection.execute(
-      `UPDATE PhoneContact SET Name=:newName where name=:oldName`,
-      [newName, oldName],
-      { autoCommit: true }
-    );
-
-    return result.rowsAffected && result.rowsAffected > 0;
-  }).catch(() => {
-    return false;
-  });
-}
-
 module.exports = {
   testOracleConnection,
   fetchDemotableFromDb,
@@ -224,6 +149,4 @@ module.exports = {
   insertDemotable,
   updateNameDemotable,
   countDemotable,
-  createUser,
-  updateUser,
 };

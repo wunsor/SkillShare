@@ -20,11 +20,8 @@ app.use(express.json()); // Parse incoming JSON payloads
 //     res.sendFile(__dirname + '/public/DEFAULT_FILE_NAME.html');
 // });
 
-// mount the router
 app.use("/", appController);
 
-// ----------------------------------------------------------
-// Starting the server
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}/`);
 });

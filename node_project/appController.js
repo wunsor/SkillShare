@@ -64,29 +64,4 @@ router.get("/count-demotable", async (req, res) => {
   }
 });
 
-// users stuff
-router.post("/create-user", async (req, res) => {
-  const { id, name, phone, booleanIsTeacher, booleanIsLearner, availableDays } =
-    req.body;
-
-  // TODO add available days in
-  const insertResult = await appService.createUser(
-    id,
-    name,
-    phone,
-    booleanIsLearner,
-    booleanIsTeacher
-  );
-
-  if (insertResult) {
-    res.status(201).json({ success: true });
-  } else {
-    res.status(500).json({ success: false });
-  }
-});
-
-router.put("/update-user", async (req, res) => {
-  const { id, name, phone } = req.body;
-});
-
 module.exports = router;
