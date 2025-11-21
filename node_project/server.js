@@ -7,11 +7,11 @@ const loadEnvFile = require("./utils/envUtil");
 const envVariables = loadEnvFile("./.env");
 
 const app = express();
-const PORT = envVariables.PORT || 65534; // Adjust the PORT if needed (e.g., if you encounter a "port already occupied" error)
+const PORT = envVariables.PORT || 65534;  // Adjust the PORT if needed (e.g., if you encounter a "port already occupied" error)
 
 // Middleware setup
-app.use(express.static("public")); // Serve static files from the 'public' directory
-app.use(express.json()); // Parse incoming JSON payloads
+app.use(express.static("public"));  // Serve static files from the 'public' directory
+app.use(express.json());             // Parse incoming JSON payloads
 
 // If you prefer some other file as default page other than 'index.html',
 //      you can adjust and use the bellow line of code to
