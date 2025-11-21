@@ -142,6 +142,100 @@ async function countDemotable() {
   });
 }
 
+async function insertPhoneContact(name, phone) {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `INSERT INTO ContactNames (Name, PhoneContact)
+       VALUES (:name, :phoneContact)`,
+      [name, phone],
+      { autoCommit: true },
+    );
+
+    return result.rowsAffected && result.rowsAffected > 0;
+  }).catch(() => {
+    return false;
+  });
+}
+
+async function insertUser(id, phone) {
+  const insertUserRes = await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `INSERT INTO Users (UserID, PhoneContact)
+       VALUES (:id, :phoneContact)`,
+      [id, phone],
+      { autoCommit: true },
+    );
+
+    return result.rowsAffected && result.rowsAffected > 0;
+  }).catch(() => {
+    return false;
+  });
+}
+
+// make sure userType is not user input
+async function insertUserType(userType, id) {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `INSERT INTO ${userType} (UserID)
+       VALUES (:id)`,
+      [id],
+      { autoCommit: true },
+    );
+
+    return result.rowsAffected && result.rowsAffected > 0;
+  }).catch(() => {
+    return false;
+  });
+}
+
+async function insertIsAvailable(availableTime, availableDays, timeZone, userID) {
+  const availableDaysArr = availableDays.split("");
+  const availableTimeArr = availableDays.split("");
+
+  // validate dates (can be between 0-6)
+  for (const date of availableDaysArr) {
+    if (!"0123456".split("").every(x => x != date)) {
+      return false;
+    }
+  }
+
+  // validate time (can be between 0-9)
+  for (const time of availableTimeArr) {
+    if (!"0123456789".split("").every(x => x != time)) {
+      return false;
+    }
+  }
+
+  if (timeZone.length != 3) {
+    return false;
+  }
+
+  // wrote a nested for loop. my prospects of passing a leetcode interview just went to 0%
+  for (const date of availableDaysArr) {
+    for (const time of availableTimeArr) {
+      const res = await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+          `INSERT INTO IsAvailable
+           VALUES (AvailableTime, AvailableDate, Timezone,
+                   UserID) VALUES (:availableTime, :availableDate, :timeZone, userID)`,
+          [parseInt(time), parseInt(date), timeZone, userID],
+          { autoCommit: true },
+        );
+
+        return result.rowsAffected && result.rowsAffected > 0;
+      }).catch(() => {
+        return false;
+      });
+
+      if (!res) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
 module.exports = {
   testOracleConnection,
   fetchDemotableFromDb,
@@ -149,4 +243,8 @@ module.exports = {
   insertDemotable,
   updateNameDemotable,
   countDemotable,
+  insertUser,
+  insertPhoneContact,
+  insertUserType,
+  insertIsAvailable,
 };

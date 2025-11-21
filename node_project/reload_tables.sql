@@ -40,7 +40,7 @@ CREATE TABLE Users
 -- Availability(AvailableTime: integer, Timezone: char[3], AvailableDate: Date, SlotStatus: varchar)
 CREATE TABLE Availability (
   AvailableTime  INTEGER,
-  AvailableDate  DATE,
+  AvailableDate  INTEGER,
   Timezone       CHAR(3),
   SlotStatus     VARCHAR(20),
   PRIMARY KEY (AvailableTime, AvailableDate, Timezone)
@@ -49,7 +49,7 @@ CREATE TABLE Availability (
 -- IsAvailable(AvailableTime: integer, Timezone: char[3], AvailableDate: Date, UserID: integer)
 CREATE TABLE IsAvailable (
   AvailableTime  INTEGER,
-  AvailableDate  DATE,
+  AvailableDate  INTEGER,
   Timezone       CHAR(3),
   UserID         INTEGER,
   PRIMARY KEY (AvailableTime, AvailableDate, Timezone, UserID),
@@ -287,15 +287,15 @@ VALUES (5, 6045555555);
 
 
 INSERT INTO Availability (AvailableTime, AvailableDate, Timezone, SlotStatus)
-VALUES (1, TO_DATE('2025-06-01', 'YYYY-MM-DD'), 'PST', 'Open');
+VALUES (1, 0, 'PST', 'Open');
 INSERT INTO Availability (AvailableTime, AvailableDate, Timezone, SlotStatus)
-VALUES (2, TO_DATE('2025-06-01', 'YYYY-MM-DD'), 'PST', 'Open');
+VALUES (2, 1, 'PST', 'Open');
 INSERT INTO Availability (AvailableTime, AvailableDate, Timezone, SlotStatus)
-VALUES (3, TO_DATE('2025-06-01', 'YYYY-MM-DD'), 'EST', 'Booked');
+VALUES (3, 2, 'EST', 'Booked');
 INSERT INTO Availability (AvailableTime, AvailableDate, Timezone, SlotStatus)
-VALUES (4, TO_DATE('2025-06-01', 'YYYY-MM-DD'), 'PST', 'Open');
+VALUES (4, 3, 'PST', 'Open');
 INSERT INTO Availability (AvailableTime, AvailableDate, Timezone, SlotStatus)
-VALUES (5, TO_DATE('2025-06-01', 'YYYY-MM-DD'), 'PST', 'Cancelled');
+VALUES (5, 4, 'PST', 'Cancelled');
 
 -- 5 Languages
 
@@ -312,19 +312,19 @@ VALUES ('russian', 'cyrillic');
 
 -- 5 IsAvailables
 INSERT INTO IsAvailable (AvailableTime, AvailableDate, Timezone, UserID)
-VALUES (1, TO_DATE('2025-06-01', 'YYYY-MM-DD'), 'PST', 1);
+VALUES (1, 0, 'PST', 1);
 
 INSERT INTO IsAvailable (AvailableTime, AvailableDate, Timezone, UserID)
-VALUES (2, TO_DATE('2025-06-01', 'YYYY-MM-DD'), 'PST', 2);
+VALUES (2, 1, 'PST', 2);
 
 INSERT INTO IsAvailable (AvailableTime, AvailableDate, Timezone, UserID)
-VALUES (3, TO_DATE('2025-06-01', 'YYYY-MM-DD'), 'EST', 3);
+VALUES (3, 2, 'EST', 3);
 
 INSERT INTO IsAvailable (AvailableTime, AvailableDate, Timezone, UserID)
-VALUES (4, TO_DATE('2025-06-01', 'YYYY-MM-DD'), 'PST', 4);
+VALUES (4, 3, 'PST', 4);
 
 INSERT INTO IsAvailable (AvailableTime, AvailableDate, Timezone, UserID)
-VALUES (5, TO_DATE('2025-06-01', 'YYYY-MM-DD'), 'PST', 5);
+VALUES (5, 4, 'PST', 5);
 
 -- 5 Speaks
 INSERT INTO Speaks (languageName, UserID)

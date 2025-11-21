@@ -1,5 +1,6 @@
 const express = require("express");
 const appService = require("./appService");
+const { insertUser, insertPhoneContact, insertUserType } = require("./appService");
 
 const router = express.Router();
 
@@ -62,6 +63,63 @@ router.get("/count-demotable", async (req, res) => {
       count: tableCount,
     });
   }
+});
+
+// users stuff
+router.post("/create-user", async (req, res) => {
+  const {
+    id,
+    name,
+    phone,
+    booleanIsTeacher,
+    booleanIsLearner,
+    availableDays,
+    availableTimeSlots,
+    timeZone,
+  } = req.body;
+
+  let userType = "";
+  if (booleanIsTeacher === true) {
+    userType = "Teacher";
+  }
+  if (booleanIsLearner === true) {
+    userType = "Teacher";
+  }
+  if (userType === "") {
+    res.status(500).json({
+      success: false,
+    });
+  }
+
+  const insertPhoneContactRes = await insertPhoneContact(name, phone);
+  if (!insertPhoneContactRes) {
+    res.status(500).json({
+      success: false,
+    });
+  }
+
+  const insertUserRes = await insertUser(id, phone);
+  if (!insertUserRes) {
+    res.status(500).json({
+      success: false,
+    });
+  }
+
+  const insertUserTypeRes = await insertUserType(userType, id);
+  if (!insertUserTypeRes) {
+    res.status(500).json({
+      success: false,
+    });
+  }
+
+  const insertIsAvailableRes = await insertIsAvailable(availableTimeSlots, availableDays, timeZone, id);
+  if (!insertIsAvailableRes) {
+    res.status(500).json({
+      success: false,
+    });
+  }
+
+  res.status(200).json({ success: true });
 });
 
 module.exports = router;
