@@ -170,4 +170,10 @@ router.get("/certificates", async (req, res) => {
   res.json({ data: tableContent });
 });
 
+// returns the number of users by skill
+router.get("/get-users-by-skills", async (req, res) => {
+  const tableContent = await appService.groupBySkill();
+  res.json({ data: tableContent });
+});
+
 module.exports = router;

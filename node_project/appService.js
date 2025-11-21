@@ -343,6 +343,19 @@ async function getCertificates(userID) {
   });
 }
 
+async function groupBySkill() {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(`
+      SELECT SkillName, COUNT(SkillName)
+      FROM (SELECT * FROM Learns UNION SELECT * FROM Teaches)
+      GROUP BY SkillName
+    `);
+    return result.rows;
+  }).catch(() => {
+    return [];
+  });
+}
+
 module.exports = {
   testOracleConnection,
   fetchDemotableFromDb,
