@@ -83,7 +83,7 @@ router.post("/create-user", async (req, res) => {
     userType = "Teacher";
   }
   if (booleanIsLearner === true) {
-    userType = "Teacher";
+    userType = "Learner";
   }
   if (userType === "") {
     res.status(500).json({
@@ -136,6 +136,29 @@ router.delete("/delete-skill", async (req, res) => {
   const { userID, skillName } = req.body;
   await appService.deleteSkill(userID, skillName);
   res.status(204);
+});
+
+router.get("/selected-users", async (req, res) => {
+  const {
+    availableDay,
+    skillName,
+    booleanIsTeacher,
+  } = req.body;
+
+  let userType;
+  if (booleanIsTeacher === true) {
+    userType = "Teacher";
+  } else {
+    userType = "Learner";
+  }
+  if (userType === "") {
+    res.status(500).json({
+      success: false,
+    });
+  }
+
+  const tableContent = await appService.getUsers(availableDay, skillName, userType);
+  res.json({ data: tableContent });
 });
 
 module.exports = router;
