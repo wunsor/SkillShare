@@ -181,7 +181,12 @@ router.get("/get-skills-with-higher-average-rating", async (req, res) => {
     rating,
   } = req.query;
 
-  const tableContent = await appService(rating);
+  const tableContent = await appService.getSkillsWithHigherAverageRating(rating);
+  res.json({ data: tableContent });
+});
+
+router.get("/get-category-with-most-unique-skills", async (req, res) => {
+  const tableContent = await appService.getCategoryWithMostUniqueSkills();
   res.json({ data: tableContent });
 });
 
