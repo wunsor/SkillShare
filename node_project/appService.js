@@ -236,6 +236,22 @@ async function insertIsAvailable(availableTime, availableDays, timeZone, userID)
   return true;
 }
 
+async function updateUserName(oldName, newName) {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      ` UPDATE ContactNames
+        SET name= :newName
+        where name = :oldName`,
+      [newName, oldName],
+      { autoCommit: true },
+    );
+
+    return result.rowsAffected && result.rowsAffected > 0;
+  }).catch(() => {
+    return false;
+  });
+}
+
 module.exports = {
   testOracleConnection,
   fetchDemotableFromDb,
@@ -247,4 +263,5 @@ module.exports = {
   insertPhoneContact,
   insertUserType,
   insertIsAvailable,
+  updateUserName,
 };

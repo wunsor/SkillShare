@@ -1,6 +1,6 @@
 const express = require("express");
 const appService = require("./appService");
-const { insertUser, insertPhoneContact, insertUserType } = require("./appService");
+const { insertUser, insertPhoneContact, insertUserType, insertIsAvailable } = require("./appService");
 
 const router = express.Router();
 
@@ -120,6 +120,16 @@ router.post("/create-user", async (req, res) => {
   }
 
   res.status(200).json({ success: true });
+});
+
+router.put("/update-user-name", async (req, res) => {
+  const { oldName, newName } = req.body;
+  const updateResult = await appService.updateUserName(oldName, newName);
+  if (updateResult) {
+    res.json({ success: true });
+  } else {
+    res.status(500).json({ success: false });
+  }
 });
 
 module.exports = router;
