@@ -120,13 +120,13 @@ async function createUser(event) {
 }
 
 // Updates names in the demotable.
-async function updateNameDemotable(event) {
+async function updateName(event) {
     event.preventDefault();
 
     const oldNameValue = document.getElementById('updateOldName').value;
     const newNameValue = document.getElementById('updateNewName').value;
 
-    const response = await fetch('/update-name-demotable', {
+    const response = await fetch('/update-user-name', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -175,8 +175,8 @@ window.onload = function() {
     fetchTableData();
     document.getElementById("resetDemotable").addEventListener("click", resetDemotable);
     document.getElementById("create-user").addEventListener("submit", createUser);
-    document.getElementById("updataNameDemotable").addEventListener("submit", updateNameDemotable);
-    document.getElementById("countDemotable").addEventListener("click", countDemotable);
+    document.getElementById("updateName").addEventListener("submit", updateName);
+    document.getElementById("updateName").addEventListener("click", countDemotable);
 };
 
 // General function to refresh the displayed table data. 
