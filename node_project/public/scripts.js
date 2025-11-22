@@ -79,20 +79,32 @@ async function resetDemotable() {
 }
 
 // Inserts new records into the demotable.
-async function insertDemotable(event) {
+async function createUser(event) {
     event.preventDefault();
 
-    const idValue = document.getElementById('insertId').value;
-    const nameValue = document.getElementById('insertName').value;
+    const id = document.getElementById('id').value;
+    const name = document.getElementById('name').value;
+    const phoneNumber = document.getElementById('phone').value;
+    const isTeacher = document.getElementById('booleanIsTeacher').value;
+    const isLearner = document.getElementById('booleanIsLearner').value;
+    const days = document.getElementById('availableDays').value;
+    const times = document.getElementById('availableTimeSlots').value;
+    const timeZone = document.getElementById('timeZone').value;
 
-    const response = await fetch('/insert-demotable', {
+    const response = await fetch('/create-user', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-            id: idValue,
-            name: nameValue
+            id: id,
+            name: name,
+            phone: phoneNumber,
+            booleanIsTeacher: isTeacher,
+            booleanIsLearner: isLearner,
+            availableDays: days,
+            availableTimeSlots: times,
+            timeZone: timeZone
         })
     });
 
@@ -162,7 +174,7 @@ window.onload = function() {
     checkDbConnection();
     fetchTableData();
     document.getElementById("resetDemotable").addEventListener("click", resetDemotable);
-    document.getElementById("insertDemotable").addEventListener("submit", insertDemotable);
+    document.getElementById("create-user").addEventListener("submit", createUser);
     document.getElementById("updataNameDemotable").addEventListener("submit", updateNameDemotable);
     document.getElementById("countDemotable").addEventListener("click", countDemotable);
 };
