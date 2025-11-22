@@ -127,7 +127,7 @@ async function updateName(event) {
     const newNameValue = document.getElementById('updateNewName').value;
 
     const response = await fetch('/updateName', {
-        method: 'POST',
+        method: 'PUT',
         headers: {
             'Content-Type': 'application/json'
         },
@@ -166,6 +166,32 @@ async function countDemotable() {
     }
 }
 
+// Deletes a skill for a user
+async function deleteSkill() {
+    const userID = document.getElementById('UserID').value;
+    const skillToDelete = document.getElementById('skillToDelete').value;
+    const response = await fetch("/delete-skill", {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            userID: userID,
+            skillName: skillToDelete
+        })
+    });
+
+    const responseData = await response.json();
+    const messageElement = document.getElementById('deleteResultMsg');
+
+    if (responseData.success) {
+        const tupleCount = responseData.count;
+        messageElement.textContent = `Deleted`;
+    } else {
+        alert("Error in delete!");
+    }
+}
+
 
 // ---------------------------------------------------------------
 // Initializes the webpage functionalities.
@@ -176,6 +202,7 @@ window.onload = function() {
     document.getElementById("resetDemotable").addEventListener("click", resetDemotable);
     document.getElementById("create-user").addEventListener("submit", createUser);
     document.getElementById("updateName").addEventListener("submit", updateName);
+    document.getElementById("deleteSkill").addEventListener("submit", deleteSkill);
     document.getElementById("countDemotable").addEventListener("click", countDemotable);
 };
 
