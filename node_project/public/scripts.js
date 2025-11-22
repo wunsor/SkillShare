@@ -192,6 +192,34 @@ async function deleteSkill() {
     }
 }
 
+// Finds a person who teaches a skill
+async function findPerson() {
+    const availableDay = document.getElementById('availablePersonDays').value;
+    const skillName = document.getElementById('skillNamePerson').value;
+    const isTeacher = document.getElementById('booleanIsTeacherPerson').value;
+    const response = await fetch("/selected-users", {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            availableDay: availableDay,
+            skillName: skillName,
+            booleanIsTeacher: isTeacher
+        })
+    });
+
+    const responseData = await response.json();
+    const messageElement = document.getElementById('deleteResultMsg');
+
+    if (responseData.success) {
+        const tupleCount = responseData.count;
+        messageElement.textContent = `Found`;
+    } else {
+        alert("Error in find!");
+    }
+}
+
 
 // ---------------------------------------------------------------
 // Initializes the webpage functionalities.
@@ -203,6 +231,7 @@ window.onload = function() {
     document.getElementById("create-user").addEventListener("submit", createUser);
     document.getElementById("updateName").addEventListener("submit", updateName);
     document.getElementById("deleteSkill").addEventListener("submit", deleteSkill);
+    document.getElementById("findPerson").addEventListener("submit", findPerson);
     document.getElementById("countDemotable").addEventListener("click", countDemotable);
 };
 

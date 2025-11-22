@@ -54,8 +54,8 @@
         ID: <input type="number" id="id" placeholder="Enter ID" required> <br><br>
         Name: <input type="text" id="name" placeholder="Enter Name" maxlength="20"> <br><br>
         Phone Number: <input type="number" id="phone" placeholder="Enter Phone Number" maxlength="20"> <br><br>
-        Teacher: <input type="checkbox" id="booleanIsTeacher" name="fruits" value="true"> <br><br>
-        Learner: <input type="checkbox" id="booleanIsLearner" name="fruits" value="true"> <br><br>
+        Teacher: <input type="checkbox" id="booleanIsTeacher" name="isTeacher" value="true"> <br><br>
+        Learner: <input type="checkbox" id="booleanIsLearner" name="isLearner" value="true"> <br><br>
         Available Days: <input type="number" id="availableDays" placeholder="days" maxlength="7"> <br><br>
         Available Times: <input type="number" id="availableTimeSlots" placeholder="slots" maxlength="9"> <br><br>
         TimeZone: <input type="text" id="timeZone" placeholder="time zone" maxlength="3"> <br><br>
@@ -94,6 +94,16 @@
     </form>
     <!-- A placeholder to display the count result. -->
     <div id="deleteResultMsg"></div> <br>
+
+    <h2>Find Person</h2>
+    <form id="findPerson">
+        Available Days: <input type="number" id="availablePersonDays" placeholder="days available" required> <br><br>
+        Skill Name: <input type="text" id="skillNamePerson" placeholder="Skill Name" maxlength="20"> <br><br>
+        Teacher?: <input type="checkbox" id="booleanIsTeacherPerson" name="isTeacher" value="true"> <br><br>
+        <button type="submit"> find </button> <br>
+    </form>
+    <!-- A placeholder to display the count result. -->
+    <div id="findResultMsg"></div> <br>
 
     <!-- ===================================================================================== -->
     <!-- External JavaScript file that contains the functionality/logic for the operations above. -->
