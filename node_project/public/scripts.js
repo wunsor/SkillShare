@@ -55,9 +55,9 @@ async function createUser(event) {
 
     const language = document.getElementById('language').value;
     const payload = {
-            id: id,
+            id: parseInt(id, 10),
             name: name,
-            phone: phoneNumber,
+            phone: parseInt(phoneNumber, 10),
             language: language,
             booleanIsTeacher: isTeacher,
             booleanIsLearner: isLearner,
@@ -119,7 +119,7 @@ async function createUser(event) {
         const timeZone = document.getElementById('timeZone').value;
 
         const payload = {
-            id: id,
+            id: parseInt(id, 10),
             availableDays: selectedDays,
             availableTimeSlots: selectedTimes,
             timeZone: timeZone,

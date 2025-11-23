@@ -26,7 +26,6 @@ router.get("/check-db-connection", async (req, res) => {
 router.post("/create-user", async (req, res) => {
   try {
     const { id, name, phone, language, booleanIsTeacher, booleanIsLearner } = req.body;
-    
     // Insert user
     const insertUserRes = await insertUserWithContactAndLanguage(id, name, phone, language);
     if (!insertUserRes) return res.status(500).json({ success: false, msg: "User already exists." });
