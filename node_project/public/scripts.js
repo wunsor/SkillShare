@@ -85,8 +85,8 @@ async function createUser(event) {
     const id = document.getElementById('id').value;
     const name = document.getElementById('name').value;
     const phoneNumber = document.getElementById('phone').value;
-    const isTeacher = document.getElementById('booleanIsTeacher').value;
-    const isLearner = document.getElementById('booleanIsLearner').value;
+    const isTeacher = document.getElementById('booleanIsTeacher').checked;
+    const isLearner = document.getElementById('booleanIsLearner').checked;
     // Concatenate selected days
     const dayCheckboxes = document.querySelectorAll('#daysSelect ~ .dropdown-menu input[type="checkbox"]');
     let selectedDays = '';
@@ -100,21 +100,22 @@ async function createUser(event) {
     timeCheckboxes.forEach((cb, idx) => {
         if(cb.checked) selectedTimes += cb.value;
     });
+    const language = document.getElementById('language').value;
     const timeZone = document.getElementById('timeZone').value;
 
     const payload = {
             id: id,
             name: name,
             phone: phoneNumber,
+            language: language,
             booleanIsTeacher: isTeacher,
             booleanIsLearner: isLearner,
-            availableDays: selectedDays,
-            availableTimeSlots: selectedTimes,
-            timeZone: timeZone
+            // availableDays: selectedDays,
+            // availableTimeSlots: selectedTimes,
+            // timeZone: timeZone
     }
 
     console.log("JSON payload:", JSON.stringify(payload, null, 2));
-    return
 
     const response = await fetch('/create-user', {
         method: 'POST',
@@ -236,47 +237,82 @@ async function findPerson() {
     }
 }
 
+// This is needed coz when its hidden and you try to load then it always gives null afterwards
+// so put all event listener creation stuff here pls
 
-// ---------------------------------------------------------------
-// Initializes the webpage functionalities.
-// Add or remove event listeners based on the desired functionalities.
-window.onload = function() {
+document.addEventListener('DOMContentLoaded', () => {
+    // ----------------------------
+    // Backend functionality
+    // ----------------------------
     checkDbConnection();
     fetchTableData();
-    document.getElementById("resetDemotable").addEventListener("click", resetDemotable);
-    document.getElementById("create-user").addEventListener("submit", createUser);
-    document.getElementById("updateName").addEventListener("submit", updateName);
-    document.getElementById("deleteSkill").addEventListener("submit", deleteSkill);
-    document.getElementById("findPerson").addEventListener("submit", findPerson);
-    document.getElementById("countDemotable").addEventListener("click", countDemotable);
-};
 
-// General function to refresh the displayed table data. 
-// You can invoke this after any table-modifying operation to keep consistency.
+    const resetBtn = document.getElementById("resetDemotable");
+    if (resetBtn) resetBtn.addEventListener("click", resetDemotable);
+
+    const createUserForm = document.getElementById("create-user");
+    if (createUserForm) createUserForm.addEventListener("submit", createUser);
+
+    const updateNameForm = document.getElementById("updateName");
+    if (updateNameForm) updateNameForm.addEventListener("submit", updateName);
+
+    const deleteSkillForm = document.getElementById("deleteSkill");
+    if (deleteSkillForm) deleteSkillForm.addEventListener("submit", deleteSkill);
+
+    const findPersonForm = document.getElementById("findPerson");
+    if (findPersonForm) findPersonForm.addEventListener("submit", findPerson);
+
+    const countBtn = document.getElementById("countDemotable");
+    if (countBtn) countBtn.addEventListener("click", countDemotable);
+
+    // ----------------------------
+    // Signup/Login toggle
+    // ----------------------------
+    const showSignupBtn = document.getElementById("showSignupBtn");
+    const showLoginBtn = document.getElementById("showLoginBtn");
+    const signupForm = document.getElementById("create-user");
+    const loginSection = document.getElementById("loginSection");
+    const mainSection = document.getElementById("mainSection");
+
+    if (showSignupBtn && signupForm && loginSection && mainSection) {
+        showSignupBtn.addEventListener("click", () => {
+            mainSection.classList.remove("hidden");
+            signupForm.parentElement.classList.remove("hidden");
+            loginSection.classList.add("hidden");
+            mainSection.scrollIntoView({ behavior: "smooth" });
+            signupForm.scrollIntoView({ behavior: "smooth" });
+        });
+    }
+
+    if (showLoginBtn && signupForm && loginSection && mainSection) {
+        showLoginBtn.addEventListener("click", () => {
+            mainSection.classList.remove("hidden");
+            loginSection.classList.remove("hidden");
+            signupForm.parentElement.classList.add("hidden");
+            mainSection.scrollIntoView({ behavior: "smooth" });
+            loginSection.scrollIntoView({ behavior: "smooth" });
+        });
+    }
+
+    // ----------------------------
+    // Dropdowns
+    // ----------------------------
+    const dropdowns = document.querySelectorAll('.dropdown');
+    if (dropdowns.length > 0) {
+        document.addEventListener('click', function(e) {
+            dropdowns.forEach(drop => {
+                if (drop.querySelector('.dropdown-select')?.contains(e.target)) {
+                    drop.classList.toggle('open');
+                } else if (!drop.querySelector('.dropdown-menu')?.contains(e.target)) {
+                    drop.classList.remove('open');
+                }
+            });
+        });
+    }
+});
+
+
 function fetchTableData() {
     fetchAndDisplayUsers();
 }
 
-
-/**------------------------------------------------------------------------**/
-/** UI SCRIPTS FOR GENERAL UI STUFF ---------------------------------------**/
-/**------------------------------------------------------------------------**/
-
-// OPEN/CLOSE dropdowns (but do NOT close when clicking checkboxes)
-const dropdowns = document.querySelectorAll('.dropdown');
-
-document.addEventListener('click', function(e) {
-    dropdowns.forEach(drop => {
-        // If clicking the dropdown select -> toggle menu
-        if (drop.querySelector('.dropdown-select').contains(e.target)) {
-            drop.classList.toggle('open');
-        } 
-        // If clicking inside the menu (checkbox/label) -> KEEP OPEN
-        else if (drop.querySelector('.dropdown-menu').contains(e.target)) {
-            // do nothing, keep it open
-        }
-        else {
-            drop.classList.remove('open');
-        }
-    });
-});

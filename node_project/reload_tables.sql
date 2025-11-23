@@ -18,6 +18,7 @@ DROP TABLE Availability;
 DROP TABLE Users;
 DROP TABLE ContactNames;
 
+
 -- ContactName(PhoneContact: integer, Name : varchar)
 CREATE TABLE ContactNames
 (
@@ -29,6 +30,7 @@ CREATE TABLE ContactNames
 CREATE TABLE Users
 (
   UserID       integer PRIMARY KEY,
+  Name varchar(30)
   PhoneContact integer,
   FOREIGN KEY (PhoneContact) REFERENCES ContactNames(PhoneContact)
     ON DELETE CASCADE
@@ -37,36 +39,36 @@ CREATE TABLE Users
 -- Cascade used for both delete and update since we want to keep user data consistent across split tables.
 
 
--- Availability(AvailableTime: integer, Timezone: char[3], AvailableDate: Date, SlotStatus: varchar)
+-- Availability(AvailableTime: integer, Timezone: char[3], AvailableDay: char[3], SlotStatus: varchar)
 CREATE TABLE Availability (
-  AvailableTime  INTEGER,
-  AvailableDate  INTEGER,
-  Timezone       CHAR(3),
-  SlotStatus     VARCHAR(20),
-  PRIMARY KEY (AvailableTime, AvailableDate, Timezone)
+    AvailableSlot  INTEGER,          -- e.g., 0, 1, 2 for time slots
+    AvailableDay   CHAR(3),          -- e.g., 'Mon', 'Tue', 'Wed'
+    Timezone       CHAR(3),          -- e.g., 'PST', 'EST'
+    SlotStatus     VARCHAR2(20),
+    PRIMARY KEY (AvailableSlot, AvailableDay, Timezone)
 );
-
 -- IsAvailable(AvailableTime: integer, Timezone: char[3], AvailableDate: Date, UserID: integer)
 CREATE TABLE IsAvailable (
-  AvailableTime  INTEGER,
-  AvailableDate  INTEGER,
-  Timezone       CHAR(3),
-  UserID         INTEGER,
-  PRIMARY KEY (AvailableTime, AvailableDate, Timezone, UserID),
-  FOREIGN KEY (AvailableTime, AvailableDate, Timezone)
-    REFERENCES Availability (AvailableTime, AvailableDate, Timezone)
-    ON DELETE CASCADE,
-  FOREIGN KEY (UserID) REFERENCES Users(UserID)
-    ON DELETE CASCADE
+    AvailableSlot  INTEGER,
+    AvailableDay   CHAR(3),
+    Timezone       CHAR(3),
+    UserID         INTEGER,
+    PRIMARY KEY (AvailableSlot, AvailableDay, Timezone, UserID),
+    FOREIGN KEY (AvailableSlot, AvailableDay, Timezone)
+        REFERENCES Availability (AvailableSlot, AvailableDay, Timezone)
+        ON DELETE CASCADE,
+    FOREIGN KEY (UserID) 
+        REFERENCES Users(UserID)
+        ON DELETE CASCADE
 );
+
 -- Delete and update cascades here to keep relationships table consistent
 
 
--- Language (LanguageName: varchar, Script: varchar)
+-- Language (LanguageName: varchar)
 CREATE TABLE Languages
 (
-  languageName  varchar(255) PRIMARY KEY,
-  Script     varchar(255)
+  languageName  varchar(255) PRIMARY KEY
 );
 
 
@@ -283,48 +285,46 @@ VALUES (4, 6044444444);
 INSERT INTO Users (UserID, PhoneContact)
 VALUES (5, 6045555555);
 
--- 5 Avaiabilities
 
-
-INSERT INTO Availability (AvailableTime, AvailableDate, Timezone, SlotStatus)
-VALUES (1, 0, 'PST', 'Open');
-INSERT INTO Availability (AvailableTime, AvailableDate, Timezone, SlotStatus)
-VALUES (2, 1, 'PST', 'Open');
-INSERT INTO Availability (AvailableTime, AvailableDate, Timezone, SlotStatus)
-VALUES (3, 2, 'EST', 'Booked');
-INSERT INTO Availability (AvailableTime, AvailableDate, Timezone, SlotStatus)
-VALUES (4, 3, 'PST', 'Open');
-INSERT INTO Availability (AvailableTime, AvailableDate, Timezone, SlotStatus)
-VALUES (5, 4, 'PST', 'Cancelled');
-
--- 5 Languages
-
-INSERT INTO Languages (LanguageName, Script) 
-VALUES ('english', 'latin'); 
-INSERT INTO Languages (LanguageName, Script) 
-VALUES ('french', 'latin'); 
-INSERT INTO Languages (LanguageName, Script) 
-VALUES ('spanish', 'latin'); 
-INSERT INTO Languages (LanguageName, Script) 
-VALUES ('hindi', 'devanagri'); 
-INSERT INTO Languages (LanguageName, Script) 
-VALUES ('russian', 'cyrillic');
+-- 5 Availabilities
+INSERT INTO Availability (AvailableSlot, AvailableDay, Timezone, SlotStatus)
+VALUES (1, 'Mon', 'PST', 'Open');
+INSERT INTO Availability (AvailableSlot, AvailableDay, Timezone, SlotStatus)
+VALUES (2, 'Tue', 'PST', 'Open');
+INSERT INTO Availability (AvailableSlot, AvailableDay, Timezone, SlotStatus)
+VALUES (3, 'Wed', 'EST', 'Booked');
+INSERT INTO Availability (AvailableSlot, AvailableDay, Timezone, SlotStatus)
+VALUES (4, 'Thu', 'PST', 'Open');
+INSERT INTO Availability (AvailableSlot, AvailableDay, Timezone, SlotStatus)
+VALUES (5, 'Fri', 'PST', 'Cancelled');
 
 -- 5 IsAvailables
-INSERT INTO IsAvailable (AvailableTime, AvailableDate, Timezone, UserID)
-VALUES (1, 0, 'PST', 1);
+INSERT INTO IsAvailable (AvailableSlot, AvailableDay, Timezone, UserID)
+VALUES (1, 'Mon', 'PST', 1);
+INSERT INTO IsAvailable (AvailableSlot, AvailableDay, Timezone, UserID)
+VALUES (2, 'Tue', 'PST', 2);
+INSERT INTO IsAvailable (AvailableSlot, AvailableDay, Timezone, UserID)
+VALUES (3, 'Wed', 'EST', 3);
+INSERT INTO IsAvailable (AvailableSlot, AvailableDay, Timezone, UserID)
+VALUES (4, 'Thu', 'PST', 4);
+INSERT INTO IsAvailable (AvailableSlot, AvailableDay, Timezone, UserID)
+VALUES (5, 'Fri', 'PST', 5);
 
-INSERT INTO IsAvailable (AvailableTime, AvailableDate, Timezone, UserID)
-VALUES (2, 1, 'PST', 2);
-
-INSERT INTO IsAvailable (AvailableTime, AvailableDate, Timezone, UserID)
-VALUES (3, 2, 'EST', 3);
-
-INSERT INTO IsAvailable (AvailableTime, AvailableDate, Timezone, UserID)
-VALUES (4, 3, 'PST', 4);
-
-INSERT INTO IsAvailable (AvailableTime, AvailableDate, Timezone, UserID)
-VALUES (5, 4, 'PST', 5);
+-- 5 Languages
+INSERT INTO Languages (LanguageName) 
+VALUES ('english'); 
+INSERT INTO Languages (LanguageName) 
+VALUES ('french'); 
+INSERT INTO Languages (LanguageName) 
+VALUES ('spanish'); 
+INSERT INTO Languages (LanguageName) 
+VALUES ('hindi'); 
+INSERT INTO Languages (LanguageName) 
+VALUES ('russian');
+INSERT INTO Languages (LanguageName) 
+VALUES ('japanese');
+INSERT INTO Languages (LanguageName) 
+VALUES ('mandarin');
 
 -- 5 Speaks
 INSERT INTO Speaks (languageName, UserID)
@@ -339,6 +339,7 @@ INSERT INTO Speaks (languageName, UserID)
 VALUES ('hindi', 4);
 INSERT INTO Speaks (languageName, UserID)
 VALUES ('russian', 5);
+
 
 
 

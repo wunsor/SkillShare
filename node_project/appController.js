@@ -71,56 +71,98 @@ router.post("/create-user", async (req, res) => {
     id,
     name,
     phone,
+    language,
     booleanIsTeacher,
-    booleanIsLearner,
-    availableDays,
-    availableTimeSlots,
-    timeZone,
+    booleanIsLearner
   } = req.body;
 
-  let userType = "";
-  if (booleanIsTeacher === true) {
-    userType = "Teacher";
-  }
-  if (booleanIsLearner === true) {
-    userType = "Learner";
-  }
-  if (userType === "") {
-    res.status(500).json({
-      success: false,
-    });
-  }
-
-  const insertPhoneContactRes = await insertPhoneContact(name, phone);
-  if (!insertPhoneContactRes) {
-    res.status(500).json({
-      success: false,
-    });
-  }
-
-  const insertUserRes = await insertUser(id, phone);
+  // We need to insert user before anything else
+  const insertUserRes = await insertUserWithContactAndLanguage(id, name, phone, language);
   if (!insertUserRes) {
     res.status(500).json({
       success: false,
     });
   }
-
-  const insertUserTypeRes = await insertUserType(userType, id);
-  if (!insertUserTypeRes) {
+  // A user can be BOTH a teacher and a learner
+  if (!booleanIsTeacher && ! booleanIsLearner) {
     res.status(500).json({
       success: false,
     });
   }
-
-  const insertIsAvailableRes = await insertIsAvailable(availableTimeSlots, availableDays, timeZone, id);
-  if (!insertIsAvailableRes) {
+  if (booleanIsTeacher === true) {
+    const insertUserTypeRes = await insertUserType("Teacher", id);
+    if (!insertUserTypeRes) {
     res.status(500).json({
       success: false,
     });
+    }
+  }
+  if (booleanIsLearner === true) {
+    const insertUserTypeRes = await insertUserType("Learner", id);
+    if (!insertUserTypeRes) {
+    res.status(500).json({
+      success: false,
+    });
+    }
   }
 
   res.status(200).json({ success: true });
 });
+
+// router.post("/create-user", async (req, res) => {
+//   const {
+//     id,
+//     name,
+//     phone,
+//     language,
+//     booleanIsTeacher,
+//     booleanIsLearner,
+//     availableDays,
+//     availableTimeSlots,
+//     timeZone,
+//   } = req.body;
+
+//   // We need to insert user before anything else
+//   const insertUserRes = await insertUser(id, name, phone);
+//   if (!insertUserRes) {
+//     res.status(500).json({
+//       success: false,
+//     });
+//   }
+//   // A user can be BOTH a teacher and a learner
+//   if (!booleanIsTeacher && ! booleanIsLearner) {
+//     res.status(500).json({
+//       success: false,
+//     });
+//   }
+//   if (booleanIsTeacher === true) {
+//     const insertUserTypeRes = await insertUserType("Teacher", id);
+//     if (!insertUserTypeRes) {
+//     res.status(500).json({
+//       success: false,
+//     });
+//     }
+//   }
+//   if (booleanIsLearner === true) {
+//     const insertUserTypeRes = await insertUserType("Learner", id);
+//     if (!insertUserTypeRes) {
+//     res.status(500).json({
+//       success: false,
+//     });
+//     }
+//   }
+
+//   // Insert Time slots
+//   const insertIsAvailableRes = await insertIsAvailable(availableTimeSlots, availableDays, timeZone, id);
+//   if (!insertIsAvailableRes) {
+//     res.status(500).json({
+//       success: false,
+//     });
+//   }
+
+//   res.status(200).json({ success: true });
+// });
+
 
 router.put("/update-user-name", async (req, res) => {
   const { oldName, newName } = req.body;

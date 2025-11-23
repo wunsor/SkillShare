@@ -40,6 +40,18 @@
                 <input type="number" id="phone" placeholder="Enter Phone Number">
             </div>
             <div class="form-row">
+                <label for="language">Language</label>
+                <select id="language">
+                    <option value="English">English</option>
+                    <option value="French">French</option>
+                    <option value="German">German</option>
+                    <option value="Spanish">Spanish</option>
+                    <option value="Russian">Russian</option>
+                    <option value="Japanese">Japanese</option>
+                    <option value="Mandarin">Mandarin</option>
+                </select>
+            </div>
+            <div class="form-row">
                 <label>Sign up as a Teacher:</label>
                 <input type="checkbox" id="booleanIsTeacher">
             </div>
@@ -47,7 +59,7 @@
                 <label>Sign up as a Learner:</label>
                 <input type="checkbox" id="booleanIsLearner">
             </div>
-            <div class="form-row">
+            <!-- <div class="form-row">
                 <label>Available Days:</label>
                 <div class="dropdown">
                     <div class="dropdown-select" id="daysSelect">Select days</div>
@@ -90,9 +102,9 @@
                     <option value="MST">MST</option>
                     <option value="IST">IST</option>
                 </select>
-            </div>
+            </div> -->
 
-            <button type="submit" class="btn btn-primary">Sign Up!</button>
+            <button type="submit" class="btn btn-primary">Next!</button>
         </form>
     </div>
 
@@ -152,34 +164,5 @@
 </section>
 
     <script src="scripts.js"></script>
-
-    <script>
-
-        const showSignupBtn = document.getElementById("showSignupBtn");
-        const showLoginBtn = document.getElementById("showLoginBtn");
-        const signupForm = document.getElementById("create-user");
-        const loginSection = document.getElementById("loginSection");
-        const mainSection = document.getElementById("mainSection");
-
-        // Show signup form
-        showSignupBtn.addEventListener("click", () => {
-            mainSection.classList.remove("hidden");
-            signupForm.parentElement.classList.remove("hidden"); // ensure the parent section is visible
-            loginSection.classList.add("hidden");
-            mainSection.scrollIntoView({ behavior: "smooth" });
-            signupForm.scrollIntoView({ behavior: "smooth" });
-        });
-
-        // Show login form
-        showLoginBtn.addEventListener("click", () => {
-            mainSection.classList.remove("hidden");
-            loginSection.classList.remove("hidden");
-            signupForm.parentElement.classList.add("hidden"); // hide signup form
-            mainSection.scrollIntoView({ behavior: "smooth" });
-            loginSection.scrollIntoView({ behavior: "smooth" });
-        });
-
-    </script>
-
 </body>
 </html>

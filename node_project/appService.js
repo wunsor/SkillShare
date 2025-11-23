@@ -72,103 +72,48 @@ async function testOracleConnection() {
   });
 }
 
-async function fetchDemotableFromDb() {
-  return await withOracleDB(async (connection) => {
-    const result = await connection.execute("SELECT * FROM DEMOTABLE");
-    return result.rows;
-  }).catch(() => {
-    return [];
-  });
-}
-
-async function initiateDemotable() {
+async function insertUserWithContactAndLanguage(id, name, phone, language) {
   return await withOracleDB(async (connection) => {
     try {
-      await connection.execute(`DROP TABLE DEMOTABLE`);
+      // Insert into ContactNames
+      const contactRes = await connection.execute(
+        `INSERT INTO ContactNames (PhoneContact, Name) VALUES (:phone, :name)`,
+        [phone, name],
+      );
+
+      if (!contactRes.rowsAffected || contactRes.rowsAffected === 0) {
+        throw new Error("Failed to insert into ContactNames");
+      }
+
+      // Insert into Users
+      const userRes = await connection.execute(
+        `INSERT INTO Users (UserID, PhoneContact) VALUES (:id, :phone)`,
+        [id, phone],
+      );
+
+      if (!userRes.rowsAffected || userRes.rowsAffected === 0) {
+        throw new Error("Failed to insert into Users");
+      }
+
+      // Insert into Speaks
+      const speakRes = await connection.execute(
+        `INSERT INTO Speaks (UserID, LanguageName) VALUES (:id, :language)`,
+        [id, language],
+      );
+
+      if (!speakRes.rowsAffected || speakRes.rowsAffected === 0) {
+        throw new Error(`Failed to insert language ${language} into Speaks`);
+      }
+
+      // Commit all changes
+      await connection.commit();
+      return true;
     } catch (err) {
-      console.log("Table might not exist, proceeding to create...");
+      // Rollback if anything fails
+      await connection.rollback();
+      console.error(err.message);
+      return false;
     }
-
-    const result = await connection.execute(`
-      CREATE TABLE DEMOTABLE
-      (
-        id   NUMBER PRIMARY KEY,
-        name VARCHAR2(20)
-      )
-    `);
-    return true;
-  }).catch(() => {
-    return false;
-  });
-}
-
-async function insertDemotable(id, name) {
-  return await withOracleDB(async (connection) => {
-    const result = await connection.execute(
-      `INSERT INTO DEMOTABLE (id, name)
-       VALUES (:id, :name)`,
-      [id, name],
-      { autoCommit: true },
-    );
-
-    return result.rowsAffected && result.rowsAffected > 0;
-  }).catch(() => {
-    return false;
-  });
-}
-
-async function updateNameDemotable(oldName, newName) {
-  return await withOracleDB(async (connection) => {
-    const result = await connection.execute(
-      `UPDATE DEMOTABLE
-       SET name=:newName
-       where name = :oldName`,
-      [newName, oldName],
-      { autoCommit: true },
-    );
-
-    return result.rowsAffected && result.rowsAffected > 0;
-  }).catch(() => {
-    return false;
-  });
-}
-
-async function countDemotable() {
-  return await withOracleDB(async (connection) => {
-    const result = await connection.execute("SELECT Count(*) FROM DEMOTABLE");
-    return result.rows[0][0];
-  }).catch(() => {
-    return -1;
-  });
-}
-
-async function insertPhoneContact(name, phone) {
-  return await withOracleDB(async (connection) => {
-    const result = await connection.execute(
-      `INSERT INTO ContactNames (Name, PhoneContact)
-       VALUES (:name, :phoneContact)`,
-      [name, phone],
-      { autoCommit: true },
-    );
-
-    return result.rowsAffected && result.rowsAffected > 0;
-  }).catch(() => {
-    return false;
-  });
-}
-
-async function insertUser(id, phone) {
-  const insertUserRes = await withOracleDB(async (connection) => {
-    const result = await connection.execute(
-      `INSERT INTO Users (UserID, PhoneContact)
-       VALUES (:id, :phoneContact)`,
-      [id, phone],
-      { autoCommit: true },
-    );
-
-    return result.rowsAffected && result.rowsAffected > 0;
-  }).catch(() => {
-    return false;
   });
 }
 
