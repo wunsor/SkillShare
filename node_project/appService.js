@@ -134,28 +134,39 @@ async function insertUserType(userType, id) {
 }
 
 async function insertIsAvailable(availableTime, availableDays, timeZone, userID) {
-  const availableDaysArr = availableDays.split("");
-  const availableTimeArr = availableTime.split("");
+  const availableDaysArr = availableDays.split("");  
+  const availableTimeArr = availableTime.split(""); 
 
-  // validate dates (0-6)
-  for (const date of availableDaysArr) {
-    if (!"0123456".includes(date)) return false;
+  // Mapping from number to 3-char day string
+  const dayMap = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  // Validate days (0-6)
+  for (const day of availableDaysArr) {
+    if (!"0123456".includes(day)) return false;
   }
 
-  // validate time (0-9)
+  // Validate times (0-9)
   for (const time of availableTimeArr) {
     if (!"0123456789".includes(time)) return false;
   }
 
+  // Validate timezone length
   if (timeZone.length !== 3) return false;
 
-  for (const date of availableDaysArr) {
+  // Insert into database
+  for (const day of availableDaysArr) {
+    const dayStr = dayMap[parseInt(day)]; 
     for (const time of availableTimeArr) {
       const res = await withOracleDB(async (connection) => {
         const result = await connection.execute(
           `INSERT INTO IsAvailable (AvailableSlot, AvailableDay, Timezone, UserID)
-           VALUES (:availableTime, :availableDate, :timeZone, :userID)`,
-          { availableTime: parseInt(time), availableDate: parseInt(date), timeZone, userID: parseInt(userID) },
+           VALUES (:availableTime, :availableDay, :timeZone, :userID)`,
+          {
+            availableTime: parseInt(time),
+            availableDay: dayStr,   
+            timeZone,
+            userID: parseInt(userID)
+          },
           { autoCommit: true }
         );
         return result.rowsAffected && result.rowsAffected > 0;
