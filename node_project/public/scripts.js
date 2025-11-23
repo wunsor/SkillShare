@@ -38,7 +38,8 @@ async function checkDbConnection() {
 // Inserts new records into the demotable.
 async function createUser(event) {
     event.preventDefault();
-
+    const messageElement = document.getElementById("createUserMessage");
+    messageElement.textContent = "";
     const id = document.getElementById('id').value;
     const name = document.getElementById('name').value;
     const phoneNumber = document.getElementById('phone').value;
@@ -83,7 +84,6 @@ async function createUser(event) {
     });
 
     const responseData = await response.json();
-    const messageElement = document.getElementById("createUserMessage");
 
     if (responseData.success) {
         messageElement.textContent = "Yay! User created successfully!";
@@ -117,7 +117,6 @@ async function updateName(event) {
 
     if (responseData.success) {
         messageElement.textContent = "Name updated successfully!";
-        fetchTableData();
     } else {
         messageElement.textContent = "Error updating name!";
     }
@@ -203,7 +202,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // Backend functionality
     // ----------------------------
     checkDbConnection();
-    fetchTableData();
 
     const resetBtn = document.getElementById("resetDemotable");
     if (resetBtn) resetBtn.addEventListener("click", resetDemotable);
@@ -268,9 +266,4 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
-
-
-function fetchTableData() {
-    fetchAndDisplayUsers();
-}
 
