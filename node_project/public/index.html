@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <!-- This meta tag ensures that the website renders correctly across different device sizes, enhancing mobile responsiveness. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Link to the external CSS stylesheet. Uncomment if you wish to customize or add styling. -->
-    <!-- <link rel="stylesheet" href="styles.css">   -->
+    <link rel="stylesheet" href="styles.css">
 
     <title>Database Application</title>
 </head>
@@ -49,19 +47,90 @@
 
     <br><hr><br> <!-- ========================================================================= -->
 
-    <h2> Create User </h2>
-    <form id="create-user">
-        ID: <input type="number" id="id" placeholder="Enter ID" required> <br><br>
-        Name: <input type="text" id="name" placeholder="Enter Name" maxlength="20"> <br><br>
-        Phone Number: <input type="number" id="phone" placeholder="Enter Phone Number" maxlength="20"> <br><br>
-        Teacher: <input type="checkbox" id="booleanIsTeacher" name="isTeacher" value="true"> <br><br>
-        Learner: <input type="checkbox" id="booleanIsLearner" name="isLearner" value="true"> <br><br>
-        Available Days: <input type="number" id="availableDays" placeholder="days" maxlength="7"> <br><br>
-        Available Times: <input type="number" id="availableTimeSlots" placeholder="slots" maxlength="9"> <br><br>
-        TimeZone: <input type="text" id="timeZone" placeholder="time zone" maxlength="3"> <br><br>
-        <button type="submit"> insert </button> <br>
-    </form>
-    <div id="insertResultMsg"></div>
+<h2>Sign Up</h2>
+<form id="create-user">
+
+    <div class="form-row">
+        <label>ID:</label>
+        <input type="number" id="id" placeholder="Choose Numeric ID" required>
+    </div>
+
+    <div class="form-row">
+        <label>Name:</label>
+        <input type="text" id="name" placeholder="Enter Name" maxlength="20">
+    </div>
+
+    <div class="form-row">
+        <label>Phone Number:</label>
+        <input type="number" id="phone" placeholder="Enter Phone Number" maxlength="20">
+    </div>
+
+    <div class="form-row">
+        <label>Sign up as a Teacher:</label>
+        <input type="checkbox" id="booleanIsTeacher" name="isTeacher" value="true">
+    </div>
+
+    <div class="form-row">
+        <label>Sign up as a Learner:</label>
+        <input type="checkbox" id="booleanIsLearner" name="isLearner" value="true">
+    </div>
+
+    <div class="form-row">
+        <label>Available Days:</label>
+        <div class="dropdown">
+            <div class="dropdown-select" id="daysSelect">Select days</div>
+            <div class="dropdown-menu">
+                <label><input type="checkbox" value="0"> Monday</label>
+                <label><input type="checkbox" value="1"> Tuesday</label>
+                <label><input type="checkbox" value="2"> Wednesday</label>
+                <label><input type="checkbox" value="3"> Thursday</label>
+                <label><input type="checkbox" value="4"> Friday</label>
+                <label><input type="checkbox" value="5"> Saturday</label>
+                <label><input type="checkbox" value="6"> Sunday</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Available Times:</label>
+        <div class="dropdown">
+            <div class="dropdown-select" id="timeSelect">Select time slots</div>
+            <div class="dropdown-menu">
+                <label><input type="checkbox" value="0"> 08:00-09:00</label>
+                <label><input type="checkbox" value="1"> 09:00-10:00</label>
+                <label><input type="checkbox" value="2"> 10:00-11:00</label>
+                <label><input type="checkbox" value="3"> 11:00-12:00</label>
+                <label><input type="checkbox" value="4"> 12:00-13:00</label>
+                <label><input type="checkbox" value="5"> 13:00-14:00</label>
+                <label><input type="checkbox" value="6"> 14:00-15:00</label>
+                <label><input type="checkbox" value="7"> 15:00-16:00</label>
+                <label><input type="checkbox" value="8"> 16:00-17:00</label>
+                <label><input type="checkbox" value="9"> 17:00-18:00</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label for="timeZone">Time Zone:</label>
+        <select id="timeZone">
+            <option value="UTC">UTC</option>
+            <option value="GMT">GMT</option>
+            <option value="EST">EST</option>
+            <option value="CST">CST</option>
+            <option value="MST">MST</option>
+            <option value="PST">PST</option>
+            <option value="IST">IST</option>
+            <option value="CET">CET</option>
+            <option value="EET">EET</option>
+            <option value="JST">JST</option>
+            <option value="AEST">AEST</option>
+        </select>
+    </div>
+
+    <button type="submit">Sign Up!</button>
+</form>
+
+<div id="insertResultMsg"></div>
 
     <br><hr><br> <!-- ========================================================================= -->
 

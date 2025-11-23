@@ -14,7 +14,16 @@ hr {
     margin: auto;
 }
 
-/* TABLE STYLES */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none; /* Chrome, Safari */
+    margin: 0;
+}
+
+input[type=number] {
+    -moz-appearance: textfield; /* Firefox */
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -62,8 +71,7 @@ button:active {
     background-color: rgb(12, 67, 187);
 }
 
-/* INPUT STYLES */
-input, textarea {
+textarea {
     width: 100%;
     padding: 10px 15px;
     font-size: 16px;
@@ -75,12 +83,94 @@ input, textarea {
     margin-bottom: 10px;
 }
 
+input[type="text"],
+input[type="number"],
+select {
+    width: 140px;                 
+    padding: 6px 10px;           
+    border: 1px solid #aaa;       
+    border-radius: 4px;           
+    background-color: white;      
+    font-size: 14px;               
+    text-align: center;            
+    cursor: pointer;            
+}
+
+
 input::placeholder, textarea::placeholder {
     color: #aaa;
 }
 
-/* OTHER STYLES */
 .loading-gif {
     height: 1em;
     vertical-align: middle;
+}
+
+.dropdown {
+    position: relative;
+    width: 140px;
+    display: inline-block;
+    vertical-align: middle;
+}
+.dropdown-select {
+    width: 140px;
+    padding: 6px 10px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+    user-select: none;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dropdown-select {
+    background-image: url("data:image/svg+xml,%3Csvg width='14' height='8' viewBox='0 0 14 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1 L7 7 L13 1' fill='none' stroke='%23313' stroke-width='1.5' stroke-linecap='butt' stroke-linejoin='miter' stroke-miterlimit='20'/%3E%3C/svg%3E");
+    
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-position: right 4px center;
+    background-size: 10px 5px;
+}
+/* Menu appears to the RIGHT instead of below */
+.dropdown-menu {
+    position: absolute;
+    left: 180px;
+    top: 0;
+    background: white;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    padding: 5px 0;
+    min-width: 180px;
+    display: none;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 2000;
+}
+.dropdown-menu label {
+    display: block;
+    padding: 3px 10px;
+    cursor: pointer;
+}
+.dropdown.open .dropdown-menu {
+    display: block;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 180px auto;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.form-row label {
+    font-weight: 600;
+    color: #313131;
+}
+
+.form-row input[type="checkbox"] {
+    justify-self: start;   /* aligns checkbox to left edge of column */
+    margin-left: 0;        /* removes accidental indentation */
 }

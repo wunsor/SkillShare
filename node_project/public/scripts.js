@@ -87,8 +87,19 @@ async function createUser(event) {
     const phoneNumber = document.getElementById('phone').value;
     const isTeacher = document.getElementById('booleanIsTeacher').value;
     const isLearner = document.getElementById('booleanIsLearner').value;
-    const days = document.getElementById('availableDays').value;
-    const times = document.getElementById('availableTimeSlots').value;
+    // Concatenate selected days
+    const dayCheckboxes = document.querySelectorAll('#daysSelect ~ .dropdown-menu input[type="checkbox"]');
+    let selectedDays = '';
+    dayCheckboxes.forEach((cb, idx) => {
+        if(cb.checked) selectedDays += cb.value;
+    });
+
+    // Concatenate selected time slots
+    const timeCheckboxes = document.querySelectorAll('#timeSelect ~ .dropdown-menu input[type="checkbox"]');
+    let selectedTimes = '';
+    timeCheckboxes.forEach((cb, idx) => {
+        if(cb.checked) selectedTimes += cb.value;
+    });
     const timeZone = document.getElementById('timeZone').value;
 
     const response = await fetch('/create-user', {
@@ -102,8 +113,8 @@ async function createUser(event) {
             phone: phoneNumber,
             booleanIsTeacher: isTeacher,
             booleanIsLearner: isLearner,
-            availableDays: days,
-            availableTimeSlots: times,
+            availableDays: selectedDays,
+            availableTimeSlots: selectedTimes,
             timeZone: timeZone
         })
     });
@@ -240,3 +251,27 @@ window.onload = function() {
 function fetchTableData() {
     fetchAndDisplayUsers();
 }
+
+
+/**------------------------------------------------------------------------**/
+/** UI SCRIPTS FOR GENERAL UI STUFF ---------------------------------------**/
+/**------------------------------------------------------------------------**/
+
+// OPEN/CLOSE dropdowns (but do NOT close when clicking checkboxes)
+const dropdowns = document.querySelectorAll('.dropdown');
+
+document.addEventListener('click', function(e) {
+    dropdowns.forEach(drop => {
+        // If clicking the dropdown select -> toggle menu
+        if (drop.querySelector('.dropdown-select').contains(e.target)) {
+            drop.classList.toggle('open');
+        } 
+        // If clicking inside the menu (checkbox/label) -> KEEP OPEN
+        else if (drop.querySelector('.dropdown-menu').contains(e.target)) {
+            // do nothing, keep it open
+        }
+        else {
+            drop.classList.remove('open');
+        }
+    });
+});
