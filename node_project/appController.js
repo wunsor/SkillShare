@@ -24,7 +24,7 @@ router.get("/check-db-connection", async (req, res) => {
 router.post("/create-user", async (req, res) => {
   try {
     const { id, name, phone, language, booleanIsTeacher, booleanIsLearner } = req.body;
-
+    
     // Insert user
     const insertUserRes = await insertUserWithContactAndLanguage(id, name, phone, language);
     if (!insertUserRes) return res.status(500).json({ success: false, msg: "User already exists." });
@@ -50,59 +50,29 @@ router.post("/create-user", async (req, res) => {
   }
 });
 
-// router.post("/create-user", async (req, res) => {
-//   const {
-//     id,
-//     name,
-//     phone,
-//     language,
-//     booleanIsTeacher,
-//     booleanIsLearner,
-//     availableDays,
-//     availableTimeSlots,
-//     timeZone,
-//   } = req.body;
+router.post("/user-data", async (req, res) => {
+    const { id, availableDays, availableTimeSlots, timeZone, teachingSkills, learningSkills } = req.body;
 
-//   // We need to insert user before anything else
-//   const insertUserRes = await insertUser(id, name, phone);
-//   if (!insertUserRes) {
-//     res.status(500).json({
-//       success: false,
-//     });
-//   }
-//   // A user can be BOTH a teacher and a learner
-//   if (!booleanIsTeacher && ! booleanIsLearner) {
-//     res.status(500).json({
-//       success: false,
-//     });
-//   }
-//   if (booleanIsTeacher === true) {
-//     const insertUserTypeRes = await insertUserType("Teacher", id);
-//     if (!insertUserTypeRes) {
-//     res.status(500).json({
-//       success: false,
-//     });
-//     }
-//   }
-//   if (booleanIsLearner === true) {
-//     const insertUserTypeRes = await insertUserType("Learner", id);
-//     if (!insertUserTypeRes) {
-//     res.status(500).json({
-//       success: false,
-//     });
-//     }
-//   }
+    try {
+        // Insert availability
+        const availInserted = await insertIsAvailable(availableTimeSlots, availableDays, timeZone, id);
+        if (!availInserted) {
+            return res.status(500).json({ success: false, msg: "Error inserting availability" });
+        }
 
-//   // Insert Time slots
-//   const insertIsAvailableRes = await insertIsAvailable(availableTimeSlots, availableDays, timeZone, id);
-//   if (!insertIsAvailableRes) {
-//     res.status(500).json({
-//       success: false,
-//     });
-//   }
+        const teachingRes = await insertTeachingSkills(id, teachingSkills);
+        if (!teachingRes) return res.status(500).json({ success: false, msg: "Error inserting teaching skills" });
 
-//   res.status(200).json({ success: true });
-// });
+        const learningRes = await insertLearningSkills(id, learningSkills);
+        if (!learningRes) return res.status(500).json({ success: false, msg: "Error inserting learning skills" });
+
+        return res.status(200).json({ success: true }); 
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ success: false, msg: err.message || "Unknown internal server error" });
+    }
+});
+
 
 
 router.put("/update-user-name", async (req, res) => {

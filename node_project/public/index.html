@@ -59,54 +59,94 @@
                 <label>Sign up as a Learner:</label>
                 <input type="checkbox" id="booleanIsLearner">
             </div>
-            <!-- <div class="form-row">
-                <label>Available Days:</label>
-                <div class="dropdown">
-                    <div class="dropdown-select" id="daysSelect">Select days</div>
-                    <div class="dropdown-menu">
-                        <label><input type="checkbox" value="0"> Monday</label>
-                        <label><input type="checkbox" value="1"> Tuesday</label>
-                        <label><input type="checkbox" value="2"> Wednesday</label>
-                        <label><input type="checkbox" value="3"> Thursday</label>
-                        <label><input type="checkbox" value="4"> Friday</label>
-                        <label><input type="checkbox" value="5"> Saturday</label>
-                        <label><input type="checkbox" value="6"> Sunday</label>
-                    </div>
-                </div>
-            </div>
-            <div class="form-row">
-                <label>Available Times:</label>
-                <div class="dropdown">
-                    <div class="dropdown-select" id="timeSelect">Select time slots</div>
-                    <div class="dropdown-menu">
-                        <label><input type="checkbox" value="0"> 08:00-09:00</label>
-                        <label><input type="checkbox" value="1"> 09:00-10:00</label>
-                        <label><input type="checkbox" value="2"> 10:00-11:00</label>
-                        <label><input type="checkbox" value="3"> 11:00-12:00</label>
-                        <label><input type="checkbox" value="4"> 12:00-13:00</label>
-                        <label><input type="checkbox" value="5"> 13:00-14:00</label>
-                        <label><input type="checkbox" value="6"> 14:00-15:00</label>
-                        <label><input type="checkbox" value="7"> 15:00-16:00</label>
-                        <label><input type="checkbox" value="8"> 16:00-17:00</label>
-                        <label><input type="checkbox" value="9"> 17:00-18:00</label>
-                    </div>
-                </div>
-            </div>
-            <div class="form-row">
-                <label for="timeZone">Time Zone:</label>
-                <select id="timeZone">
-                    <option value="UTC">UTC</option>
-                    <option value="EST">EST</option>
-                    <option value="PST">PST</option>
-                    <option value="CST">CST</option>
-                    <option value="MST">MST</option>
-                    <option value="IST">IST</option>
-                </select>
-            </div> -->
             <div id="createUserMessage" class="server-message"></div>
             <button type="submit" class="btn btn-primary">Next!</button>
         </form>
     </div>
+
+    <!-- STEP 2 SIGNUP FIELDS (HIDDEN INITIALLY) -->
+    <div id="signupStage2" class="hidden">
+    <h2>Almost done!</h2>
+
+
+<h3>Skills You Can Teach</h3>
+<div class="form-row">
+    <select id="teachProficiency">
+        <option value="1">Beginner (1)</option>
+        <option value="2">Intermediate (2)</option>
+        <option value="3">Advanced (3)</option>
+    </select>
+    <input type="text" id="teachSkillInput" placeholder="Press Enter">
+    
+</div>
+<ul id="teachSkillsList" class="skill-list"></ul>
+
+<hr>
+
+<h3>Skills You Want to Learn</h3>
+<div class="form-row">
+    <select id="learnProficiency">
+        <option value="1">Beginner (1)</option>
+        <option value="2">Intermediate (2)</option>
+        <option value="3">Advanced (3)</option>
+    </select>
+    <input type="text" id="learnSkillInput" placeholder="Press Enter">
+    
+</div>
+<ul id="learnSkillsList" class="skill-list"></ul>
+
+<hr>
+
+    <div class="form-row" style="margin-top: 1.5rem;">
+        <label>Available Days:</label>
+        <div class="dropdown">
+            <div class="dropdown-select" id="daysSelect">Select days</div>
+            <div class="dropdown-menu">
+                <label><input type="checkbox" value="0"> Monday</label>
+                <label><input type="checkbox" value="1"> Tuesday</label>
+                <label><input type="checkbox" value="2"> Wednesday</label>
+                <label><input type="checkbox" value="3"> Thursday</label>
+                <label><input type="checkbox" value="4"> Friday</label>
+                <label><input type="checkbox" value="5"> Saturday</label>
+                <label><input type="checkbox" value="6"> Sunday</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Available Times:</label>
+        <div class="dropdown">
+            <div class="dropdown-select" id="timeSelect">Select time slots</div>
+            <div class="dropdown-menu">
+                <label><input type="checkbox" value="0"> 08:00-09:00</label>
+                <label><input type="checkbox" value="1"> 09:00-10:00</label>
+                <label><input type="checkbox" value="2"> 10:00-11:00</label>
+                <label><input type="checkbox" value="3"> 11:00-12:00</label>
+                <label><input type="checkbox" value="4"> 12:00-13:00</label>
+                <label><input type="checkbox" value="5"> 13:00-14:00</label>
+                <label><input type="checkbox" value="6"> 14:00-15:00</label>
+                <label><input type="checkbox" value="7"> 15:00-16:00</label>
+                <label><input type="checkbox" value="8"> 16:00-17:00</label>
+                <label><input type="checkbox" value="9"> 17:00-18:00</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label for="timeZone">Time Zone:</label>
+        <select id="timeZone">
+            <option value="UTC">UTC</option>
+            <option value="EST">EST</option>
+            <option value="PST">PST</option>
+            <option value="CST">CST</option>
+            <option value="MST">MST</option>
+            <option value="IST">IST</option>
+        </select>
+    </div>
+
+    <button id="finishSignupBtn" class="btn btn-primary">Finish Signing Up!</button>
+</div>
+
 
     <!-- ================== LOGIN SECTION ================== -->
     <div id="loginSection" class="form-container hidden">

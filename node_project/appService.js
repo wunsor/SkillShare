@@ -135,51 +135,74 @@ async function insertUserType(userType, id) {
 
 async function insertIsAvailable(availableTime, availableDays, timeZone, userID) {
   const availableDaysArr = availableDays.split("");
-  const availableTimeArr = availableDays.split("");
+  const availableTimeArr = availableTime.split("");
 
-  // validate dates (can be between 0-6)
+  // validate dates (0-6)
   for (const date of availableDaysArr) {
-    if (!"0123456".split("").every(x => x != date)) {
-      return false;
-    }
+    if (!"0123456".includes(date)) return false;
   }
 
-  // validate time (can be between 0-9)
+  // validate time (0-9)
   for (const time of availableTimeArr) {
-    if (!"0123456789".split("").every(x => x != time)) {
-      return false;
-    }
+    if (!"0123456789".includes(time)) return false;
   }
 
-  if (timeZone.length != 3) {
-    return false;
-  }
+  if (timeZone.length !== 3) return false;
 
-  // wrote a nested for loop. my prospects of passing a leetcode interview just went to 0%
   for (const date of availableDaysArr) {
     for (const time of availableTimeArr) {
       const res = await withOracleDB(async (connection) => {
         const result = await connection.execute(
-          `INSERT INTO IsAvailable
-           VALUES (AvailableTime, AvailableDate, Timezone,
-                   UserID) VALUES (:availableTime, :availableDate, :timeZone, userID)`,
-          [parseInt(time), parseInt(date), timeZone, parseInt(userID)],
-          { autoCommit: true },
+          `INSERT INTO IsAvailable (AvailableSlot, AvailableDay, Timezone, UserID)
+           VALUES (:availableTime, :availableDate, :timeZone, :userID)`,
+          { availableTime: parseInt(time), availableDate: parseInt(date), timeZone, userID: parseInt(userID) },
+          { autoCommit: true }
         );
-
         return result.rowsAffected && result.rowsAffected > 0;
-      }).catch(() => {
-        return false;
-      });
+      }).catch(() => false);
 
-      if (!res) {
-        return false;
-      }
+      if (!res) return false;
     }
   }
 
   return true;
 }
+
+
+// Helper to insert teaching skills
+async function insertTeachingSkills(userID, teachingSkills) {
+    for (const [skillName, prof] of Object.entries(teachingSkills)) {
+        const result = await withOracleDB(async (connection) => {
+            return await connection.execute(
+                `INSERT INTO Teaches (UserID, TeachingProficiency, SkillName)
+                 VALUES (:userID, :prof, :skill)`,
+                { userID: parseInt(userID), prof, skill: skillName },
+                { autoCommit: true }
+            );
+        }).catch(() => false);
+
+        if (!result) return false;
+    }
+    return true;
+}
+
+// Helper to insert learning skills
+async function insertLearningSkills(userID, learningSkills) {
+    for (const [skillName, prof] of Object.entries(learningSkills)) {
+        const result = await withOracleDB(async (connection) => {
+            return await connection.execute(
+                `INSERT INTO Learns (UserID, DesiredProficiency, SkillName)
+                 VALUES (:userID, :prof, :skill)`,
+                { userID: parseInt(userID), prof, skill: skillName },
+                { autoCommit: true }
+            );
+        }).catch(() => false);
+
+        if (!result) return false;
+    }
+    return true;
+}
+
 
 async function updateUserName(oldName, newName) {
   return await withOracleDB(async (connection) => {
@@ -345,4 +368,6 @@ module.exports = {
   groupBySkill,
   getSkillsWithHigherAverageRating,
   getCategoryWithMostUniqueSkills,
+  insertLearningSkills,
+  insertTeachingSkills
 };

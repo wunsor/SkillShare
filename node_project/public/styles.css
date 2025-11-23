@@ -300,3 +300,38 @@ textarea::placeholder {
     border-color: #2E8B57;
     background-color: #2E8B57;   /* pressed by default */
 }
+
+
+.skill-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 10px;
+}
+
+.skill-list li {
+    background: #f6f6f6;
+    padding: 8px 12px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.skill-remove {
+    color: red;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+hr {
+    border: none;       /* remove default border */
+    width: 100px;
+    height: 1px;        /* make it thin */
+    background-color: #2E8B57;  /* light gray line */
+    margin: 2rem auto;     /* optional vertical spacing */
+}
+
+#finishSignupBtn {
+    display: block;      
+    margin: 2rem auto; s
+}

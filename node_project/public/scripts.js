@@ -34,33 +34,24 @@ async function checkDbConnection() {
         statusElem.textContent = 'connection timed out';  // Adjust error handling if required.
     });
 }
+// once we get id we need it for other queries
+let id;
+// Dictionaries
+let teachingSkills = {};
+let learningSkills = {};
 
 // Inserts new records into the demotable.
 async function createUser(event) {
     event.preventDefault();
     const messageElement = document.getElementById("createUserMessage");
     messageElement.textContent = "";
-    const id = document.getElementById('id').value;
+    id = document.getElementById('id').value;
     const name = document.getElementById('name').value;
     const phoneNumber = document.getElementById('phone').value;
     const isTeacher = document.getElementById('booleanIsTeacher').checked;
     const isLearner = document.getElementById('booleanIsLearner').checked;
-    // Concatenate selected days
-    // const dayCheckboxes = document.querySelectorAll('#daysSelect ~ .dropdown-menu input[type="checkbox"]');
-    // let selectedDays = '';
-    // dayCheckboxes.forEach((cb, idx) => {
-    //     if(cb.checked) selectedDays += cb.value;
-    // });
 
-    // Concatenate selected time slots
-    // const timeCheckboxes = document.querySelectorAll('#timeSelect ~ .dropdown-menu input[type="checkbox"]');
-    // let selectedTimes = '';
-    // timeCheckboxes.forEach((cb, idx) => {
-    //     if(cb.checked) selectedTimes += cb.value;
-    // });
     const language = document.getElementById('language').value;
-    // const timeZone = document.getElementById('timeZone').value;
-
     const payload = {
             id: id,
             name: name,
@@ -68,9 +59,6 @@ async function createUser(event) {
             language: language,
             booleanIsTeacher: isTeacher,
             booleanIsLearner: isLearner,
-            // availableDays: selectedDays,
-            // availableTimeSlots: selectedTimes,
-            // timeZone: timeZone
     }
 
     console.log("JSON payload:", JSON.stringify(payload, null, 2));
@@ -86,14 +74,76 @@ async function createUser(event) {
     const responseData = await response.json();
 
     if (responseData.success) {
-        messageElement.textContent = "Yay! User created successfully!";
+        messageElement.textContent = "User Created! Let's Learn a bit more about you!";
         messageElement.style.color = "green";
+        document.getElementById("create-user").classList.add("hidden");
+        const stage2 = document.getElementById("signupStage2");
+        stage2.classList.remove("hidden");
+
+        // Conditional rendering based on stage 1 checkboxes
+        const teachContainer = document.getElementById('teachSkillsContainer');
+        const learnContainer = document.getElementById('learnSkillsContainer');
+
+        teachContainer.style.display = isTeacher ? 'block' : 'none';
+        learnContainer.style.display = isLearner ? 'block' : 'none';
     } else {
         const errorMsg = responseData.internal || responseData.msg || "Unknown error";
         messageElement.textContent = `Error: ${errorMsg}`;
         messageElement.style.color = "red";
     }
 }
+
+    async function addUserData(event) {
+        event.preventDefault();
+        const messageElement = document.getElementById("createUserMessage");
+        messageElement.textContent = "";
+
+        // Concatenate selected days
+        const dayCheckboxes = document.querySelectorAll('#daysSelect ~ .dropdown-menu input[type="checkbox"]');
+        let selectedDays = '';
+        dayCheckboxes.forEach(cb => { if(cb.checked) selectedDays += cb.value; });
+
+        // Concatenate selected time slots
+        const timeCheckboxes = document.querySelectorAll('#timeSelect ~ .dropdown-menu input[type="checkbox"]');
+        let selectedTimes = '';
+        timeCheckboxes.forEach(cb => { if(cb.checked) selectedTimes += cb.value; });
+
+        const timeZone = document.getElementById('timeZone').value;
+
+        const payload = {
+            id: id,
+            availableDays: selectedDays,
+            availableTimeSlots: selectedTimes,
+            timeZone: timeZone,
+            teachingSkills: teachingSkills,
+            learningSkills: learningSkills
+        };
+
+        console.log("JSON payload:", JSON.stringify(payload, null, 2));
+        try {
+            const response = await fetch('/user-data', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const responseData = await response.json();
+
+            if (responseData.success) {
+                messageElement.textContent = "User Data Added! You're all set!";
+                messageElement.style.color = "green";
+            } else {
+                const errorMsg = responseData.internal || responseData.msg || "Unknown error";
+                messageElement.textContent = `Error: ${errorMsg}`;
+                messageElement.style.color = "red";
+            }
+        } catch (err) {
+            messageElement.textContent = `Error: ${err.message}`;
+            messageElement.style.color = "red";
+        }
+    }
+
+
 // Updates names in the demotable.
 async function updateName(event) {
     event.preventDefault();
@@ -199,7 +249,7 @@ async function findPerson() {
 
 document.addEventListener('DOMContentLoaded', () => {
     // ----------------------------
-    // Backend functionality
+    // Listening
     // ----------------------------
     checkDbConnection();
 
@@ -208,6 +258,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const createUserForm = document.getElementById("create-user");
     if (createUserForm) createUserForm.addEventListener("submit", createUser);
+
+    const finishBtn = document.getElementById("finishSignupBtn");
+    if (finishBtn) finishBtn.addEventListener("click", addUserData);
 
     const updateNameForm = document.getElementById("updateName");
     if (updateNameForm) updateNameForm.addEventListener("submit", updateName);
@@ -263,6 +316,64 @@ document.addEventListener('DOMContentLoaded', () => {
                     drop.classList.remove('open');
                 }
             });
+        });
+    }
+    // Expose delete functions
+    window.removeTeachingSkill = function(skill) {
+        delete teachingSkills[skill];
+        updateSkillLists();
+    };
+    window.removeLearningSkill = function(skill) {
+        delete learningSkills[skill];
+        updateSkillLists();
+    };
+
+    // Enter key listeners
+    document.getElementById("teachSkillInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            const skill = e.target.value.trim();
+            const prof = document.getElementById("teachProficiency").value;
+            if (!skill) return;
+            teachingSkills[skill] = Number(prof);
+            updateSkillLists();
+            e.target.value = "";
+        }
+    });
+
+    document.getElementById("learnSkillInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            const skill = e.target.value.trim();
+            const prof = document.getElementById("learnProficiency").value;
+            if (!skill) return;
+            learningSkills[skill] = Number(prof);
+            updateSkillLists();
+            e.target.value = "";
+        }
+    });
+
+    // Update lists
+    function updateSkillLists() {
+        const teachList = document.getElementById("teachSkillsList");
+        const learnList = document.getElementById("learnSkillsList");
+
+        teachList.innerHTML = "";
+        Object.entries(teachingSkills).forEach(([skill, prof]) => {
+            teachList.innerHTML += `
+                <li>${skill} — ${prof}
+                    <span class="skill-remove" onclick="removeTeachingSkill('${skill}')">×</span>
+                </li>
+            `;
+        });
+
+        learnList.innerHTML = "";
+        Object.entries(learningSkills).forEach(([skill, prof]) => {
+            learnList.innerHTML += `
+                <li>${skill} — ${prof}
+                    <span class="skill-remove" onclick="removeLearningSkill('${skill}')">×</span>
+                </li>
+            `;
         });
     }
 });
