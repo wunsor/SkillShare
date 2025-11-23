@@ -102,12 +102,7 @@ async function createUser(event) {
     });
     const timeZone = document.getElementById('timeZone').value;
 
-    const response = await fetch('/create-user', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
+    const payload = {
             id: id,
             name: name,
             phone: phoneNumber,
@@ -116,7 +111,17 @@ async function createUser(event) {
             availableDays: selectedDays,
             availableTimeSlots: selectedTimes,
             timeZone: timeZone
-        })
+    }
+
+    console.log("JSON payload:", JSON.stringify(payload, null, 2));
+    return
+
+    const response = await fetch('/create-user', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
     });
 
     const responseData = await response.json();

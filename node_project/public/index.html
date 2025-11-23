@@ -2,182 +2,184 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <!-- This meta tag ensures that the website renders correctly across different device sizes, enhancing mobile responsiveness. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSwap</title>
     <link rel="stylesheet" href="styles.css">
-
-    <title>Database Application</title>
 </head>
+
 <body>
-    <!-- ===================================================================================== -->
-    <!-- Display the current status of the database connection. 
-         !!HERE TO HELP U DEBUGGING, NOT REQUIRED IN YOUR OWN PROJECT!!
-         -->
-    <h1>Database Connection Status: 
-        <!-- An in-line placeholder to display connection status. -->
-        <span id="dbStatus"> </span>
-        <!-- A loading GIF, will be hided once get the status. -->
-        <img id="loadingGif" class="loading-gif" src="loading_100px.gif" alt="Loading...">
-    </h1>
 
-    <br><hr><br> <!-- ========================================================================= -->
-
-    <!-- Show 'Demotable'. 
-        Data will be fetched and inserted here dynamically using JavaScript. -->
-    <h2>Show Demotable</h2>
-    <table id="demotable" border="1">
-        <thead>
-            <tr>
-                <!--Table head, need to be adjusted accordingly to align with your own.-->
-                <th>ID</th>
-                <th>Name</th>
-            </tr>
-        </thead>
-        <tbody>
-        </tbody>
-    </table>
-
-    <br><hr><br> <!-- ========================================================================= -->
-
-    <h2>Reset Demotable</h2>
-    <p>If you wish to reset the table press on the reset button. If this is the first time you're running this page, you MUST use reset</p>
-    <button id="resetDemotable"> reset </button> <br>
-    <!-- A placeholder to display messages related to the reset operation. -->
-    <div id="resetResultMsg"></div>
-
-    <br><hr><br> <!-- ========================================================================= -->
-
-<h2>Sign Up</h2>
-<form id="create-user">
-
-    <div class="form-row">
-        <label>ID:</label>
-        <input type="number" id="id" placeholder="Choose Numeric ID" required>
+    <!-- ====================== HEADER ====================== -->
+    <header class="hero">
+        <h1>Welcome to SkillSwap</h1>
+        <p>Connect, learn, and grow with others.</p>
+        <div class="hero-buttons">
+        <button id="showSignupBtn" class="btn btn-secondary">Sign Up</button>
+        <button id="showLoginBtn" class="btn btn-secondary">Log In</button>
     </div>
+    </header>
 
-    <div class="form-row">
-        <label>Name:</label>
-        <input type="text" id="name" placeholder="Enter Name" maxlength="20">
-    </div>
+    <!-- ====================== SIGNUP SECTION ====================== -->
+     <section id="mainSection" class="hidden">
 
-    <div class="form-row">
-        <label>Phone Number:</label>
-        <input type="number" id="phone" placeholder="Enter Phone Number" maxlength="20">
-    </div>
+    <!-- ================== SIGNUP SECTION ================== -->
+    <div id="signupSection">
+        <h2>Let's sign you up!</h2>
 
-    <div class="form-row">
-        <label>Sign up as a Teacher:</label>
-        <input type="checkbox" id="booleanIsTeacher" name="isTeacher" value="true">
-    </div>
-
-    <div class="form-row">
-        <label>Sign up as a Learner:</label>
-        <input type="checkbox" id="booleanIsLearner" name="isLearner" value="true">
-    </div>
-
-    <div class="form-row">
-        <label>Available Days:</label>
-        <div class="dropdown">
-            <div class="dropdown-select" id="daysSelect">Select days</div>
-            <div class="dropdown-menu">
-                <label><input type="checkbox" value="0"> Monday</label>
-                <label><input type="checkbox" value="1"> Tuesday</label>
-                <label><input type="checkbox" value="2"> Wednesday</label>
-                <label><input type="checkbox" value="3"> Thursday</label>
-                <label><input type="checkbox" value="4"> Friday</label>
-                <label><input type="checkbox" value="5"> Saturday</label>
-                <label><input type="checkbox" value="6"> Sunday</label>
+        <form id="create-user">
+            <div class="form-row">
+                <label>ID:</label>
+                <input type="number" id="id" placeholder="Choose Numeric ID" required>
             </div>
-        </div>
-    </div>
-
-    <div class="form-row">
-        <label>Available Times:</label>
-        <div class="dropdown">
-            <div class="dropdown-select" id="timeSelect">Select time slots</div>
-            <div class="dropdown-menu">
-                <label><input type="checkbox" value="0"> 08:00-09:00</label>
-                <label><input type="checkbox" value="1"> 09:00-10:00</label>
-                <label><input type="checkbox" value="2"> 10:00-11:00</label>
-                <label><input type="checkbox" value="3"> 11:00-12:00</label>
-                <label><input type="checkbox" value="4"> 12:00-13:00</label>
-                <label><input type="checkbox" value="5"> 13:00-14:00</label>
-                <label><input type="checkbox" value="6"> 14:00-15:00</label>
-                <label><input type="checkbox" value="7"> 15:00-16:00</label>
-                <label><input type="checkbox" value="8"> 16:00-17:00</label>
-                <label><input type="checkbox" value="9"> 17:00-18:00</label>
+            <div class="form-row">
+                <label>Name:</label>
+                <input type="text" id="name" placeholder="Enter Name" maxlength="20">
             </div>
-        </div>
+            <div class="form-row">
+                <label>Phone Number:</label>
+                <input type="number" id="phone" placeholder="Enter Phone Number">
+            </div>
+            <div class="form-row">
+                <label>Sign up as a Teacher:</label>
+                <input type="checkbox" id="booleanIsTeacher">
+            </div>
+            <div class="form-row">
+                <label>Sign up as a Learner:</label>
+                <input type="checkbox" id="booleanIsLearner">
+            </div>
+            <div class="form-row">
+                <label>Available Days:</label>
+                <div class="dropdown">
+                    <div class="dropdown-select" id="daysSelect">Select days</div>
+                    <div class="dropdown-menu">
+                        <label><input type="checkbox" value="0"> Monday</label>
+                        <label><input type="checkbox" value="1"> Tuesday</label>
+                        <label><input type="checkbox" value="2"> Wednesday</label>
+                        <label><input type="checkbox" value="3"> Thursday</label>
+                        <label><input type="checkbox" value="4"> Friday</label>
+                        <label><input type="checkbox" value="5"> Saturday</label>
+                        <label><input type="checkbox" value="6"> Sunday</label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-row">
+                <label>Available Times:</label>
+                <div class="dropdown">
+                    <div class="dropdown-select" id="timeSelect">Select time slots</div>
+                    <div class="dropdown-menu">
+                        <label><input type="checkbox" value="0"> 08:00-09:00</label>
+                        <label><input type="checkbox" value="1"> 09:00-10:00</label>
+                        <label><input type="checkbox" value="2"> 10:00-11:00</label>
+                        <label><input type="checkbox" value="3"> 11:00-12:00</label>
+                        <label><input type="checkbox" value="4"> 12:00-13:00</label>
+                        <label><input type="checkbox" value="5"> 13:00-14:00</label>
+                        <label><input type="checkbox" value="6"> 14:00-15:00</label>
+                        <label><input type="checkbox" value="7"> 15:00-16:00</label>
+                        <label><input type="checkbox" value="8"> 16:00-17:00</label>
+                        <label><input type="checkbox" value="9"> 17:00-18:00</label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-row">
+                <label for="timeZone">Time Zone:</label>
+                <select id="timeZone">
+                    <option value="UTC">UTC</option>
+                    <option value="EST">EST</option>
+                    <option value="PST">PST</option>
+                    <option value="CST">CST</option>
+                    <option value="MST">MST</option>
+                    <option value="IST">IST</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Sign Up!</button>
+        </form>
     </div>
 
-    <div class="form-row">
-        <label for="timeZone">Time Zone:</label>
-        <select id="timeZone">
-            <option value="UTC">UTC</option>
-            <option value="GMT">GMT</option>
-            <option value="EST">EST</option>
-            <option value="CST">CST</option>
-            <option value="MST">MST</option>
-            <option value="PST">PST</option>
-            <option value="IST">IST</option>
-            <option value="CET">CET</option>
-            <option value="EET">EET</option>
-            <option value="JST">JST</option>
-            <option value="AEST">AEST</option>
-        </select>
+    <!-- ================== LOGIN SECTION ================== -->
+    <div id="loginSection" class="form-container hidden">
+        <h2>Log In</h2>
+        <form id="login-user">
+            <div class="form-row">
+                <label>User ID:</label>
+                <input type="number" id="loginId" placeholder="Enter your Numeric ID" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Log In</button>
+        </form>
     </div>
+    <!-- ================== EVERYTHING BELOW HIDDEN ================== -->
+        <div id="adminTools" class="hidden">
 
-    <button type="submit">Sign Up!</button>
-</form>
+            <br><hr><br>
 
-<div id="insertResultMsg"></div>
+            <h2>Update Name</h2>
+            <form id="updateName">
+                Old Name: <input type="text" id="updateOldName" required><br><br>
+                New Name: <input type="text" id="updateNewName" maxlength="20"><br><br>
+                <button type="submit" class="btn btn-outline">Update</button>
+            </form>
+            <div id="updateNameResultMsg"></div>
 
-    <br><hr><br> <!-- ========================================================================= -->
+            <br><hr><br>
 
-    <h2>Update Name</h2>
-    <p>The values are case sensitive and if you enter in the wrong case, the update statement will not do anything.</p>
-    <form id="updateName">
-        Old Name: <input type="text" id="updateOldName" placeholder="Enter Old Name" required> <br><br>
-        New Name: <input type="text" id="updateNewName" placeholder="Enter New Name" maxlength="20"> <br><br>
+            <h2>Count Tuples</h2>
+            <button id="countDemotable" class="btn btn-outline">Count</button>
+            <div id="countResultMsg"></div>
 
-        <button type="submit"> update </button> <br>
-    </form>
-    <!-- A placeholder to display messages related to the update operation. -->
-    <div id="updateNameResultMsg"></div>
+            <br><hr><br>
 
-    <br><hr><br> <!-- ========================================================================= -->
+            <h2>Delete Skill</h2>
+            <form id="deleteSkill">
+                UserID: <input type="text" id="UserID" required><br><br>
+                Skill to Delete: <input type="text" id="skillToDelete" maxlength="20"><br><br>
+                <button type="submit" class="btn btn-outline">Delete</button>
+            </form>
+            <div id="deleteResultMsg"></div>
 
-    <h2>Count the Tuples in DemoTable</h2>
-    <button id="countDemotable"> count </button> <br><br>
-    <!-- A placeholder to display the count result. -->
-    <div id="countResultMsg"></div> <br>
+            <br><hr><br>
 
-    <br><hr><br> <!-- ========================================================================= -->
+            <h2>Find Person</h2>
+            <form id="findPerson">
+                Available Days: <input type="number" id="availablePersonDays" required><br><br>
+                Skill Name: <input type="text" id="skillNamePerson" maxlength="20"><br><br>
+                Teacher?: <input type="checkbox" id="booleanIsTeacherPerson"><br><br>
+                <button type="submit" class="btn btn-outline">Find</button>
+            </form>
+            <div id="findResultMsg"></div>
 
-    <h2>Delete Skill</h2>
-    <form id="deleteSkill">
-        UserID: <input type="text" id="UserID" placeholder="UserID" required> <br><br>
-        Skill to Delete: <input type="text" id="skillToDelete" placeholder="Skill to delete" maxlength="20"> <br><br>
+        </div> <!-- END adminTools -->
 
-        <button type="submit"> delete </button> <br>
-    </form>
-    <!-- A placeholder to display the count result. -->
-    <div id="deleteResultMsg"></div> <br>
+</section>
 
-    <br><hr><br> <!-- ========================================================================= -->
-
-    <h2>Find Person</h2>
-    <form id="findPerson">
-        Available Days: <input type="number" id="availablePersonDays" placeholder="days available" required> <br><br>
-        Skill Name: <input type="text" id="skillNamePerson" placeholder="Skill Name" maxlength="20"> <br><br>
-        Teacher?: <input type="checkbox" id="booleanIsTeacherPerson" name="isTeacher" value="true"> <br><br>
-        <button type="submit"> find </button> <br>
-    </form>
-    <!-- A placeholder to display the count result. -->
-    <div id="findResultMsg"></div> <br>
-
-    <!-- ===================================================================================== -->
-    <!-- External JavaScript file that contains the functionality/logic for the operations above. -->
     <script src="scripts.js"></script>
+
+    <script>
+
+        const showSignupBtn = document.getElementById("showSignupBtn");
+        const showLoginBtn = document.getElementById("showLoginBtn");
+        const signupForm = document.getElementById("create-user");
+        const loginSection = document.getElementById("loginSection");
+        const mainSection = document.getElementById("mainSection");
+
+        // Show signup form
+        showSignupBtn.addEventListener("click", () => {
+            mainSection.classList.remove("hidden");
+            signupForm.parentElement.classList.remove("hidden"); // ensure the parent section is visible
+            loginSection.classList.add("hidden");
+            mainSection.scrollIntoView({ behavior: "smooth" });
+            signupForm.scrollIntoView({ behavior: "smooth" });
+        });
+
+        // Show login form
+        showLoginBtn.addEventListener("click", () => {
+            mainSection.classList.remove("hidden");
+            loginSection.classList.remove("hidden");
+            signupForm.parentElement.classList.add("hidden"); // hide signup form
+            mainSection.scrollIntoView({ behavior: "smooth" });
+            loginSection.scrollIntoView({ behavior: "smooth" });
+        });
+
+    </script>
+
 </body>
 </html>

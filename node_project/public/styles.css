@@ -1,12 +1,16 @@
 /* GLOBAL STYLES */
+
 body {
+    padding: 0;
+    margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    padding: 40px;
-    max-width: 800px;
-    margin: auto;
     line-height: 1.6;
     background-color: #fffef5f9;
     color: #313131;
+}
+
+.hidden {
+    display: none !important;
 }
 
 hr {
@@ -16,12 +20,12 @@ hr {
 
 input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button {
-    -webkit-appearance: none; /* Chrome, Safari */
+    -webkit-appearance: none;
     margin: 0;
 }
 
 input[type=number] {
-    -moz-appearance: textfield; /* Firefox */
+    -moz-appearance: textfield;
 }
 
 table {
@@ -51,25 +55,7 @@ tr:hover {
     cursor: pointer;
 }
 
-button {
-    background-color: rgb(32, 107, 227);
-    color: #fff;
-    padding: 10px 20px;
-    font-size: 16px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background-color 0.3s;
-    outline: none;
-}
-
-button:hover {
-    background-color: rgb(22, 87, 207);
-}
-
-button:active {
-    background-color: rgb(12, 67, 187);
-}
+/* TEXTAREA + INPUT + DROPDOWNS */
 
 textarea {
     width: 100%;
@@ -86,18 +72,18 @@ textarea {
 input[type="text"],
 input[type="number"],
 select {
-    width: 140px;                 
-    padding: 6px 10px;           
-    border: 1px solid #aaa;       
-    border-radius: 4px;           
-    background-color: white;      
-    font-size: 14px;               
-    text-align: center;            
-    cursor: pointer;            
+    width: 140px;
+    padding: 6px 10px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    background-color: white;
+    font-size: 14px;
+    text-align: center;
+    cursor: pointer;
 }
 
-
-input::placeholder, textarea::placeholder {
+input::placeholder,
+textarea::placeholder {
     color: #aaa;
 }
 
@@ -106,12 +92,15 @@ input::placeholder, textarea::placeholder {
     vertical-align: middle;
 }
 
+/* DROPDOWN */
+
 .dropdown {
     position: relative;
     width: 140px;
     display: inline-block;
     vertical-align: middle;
 }
+
 .dropdown-select {
     width: 140px;
     padding: 6px 10px;
@@ -124,17 +113,13 @@ input::placeholder, textarea::placeholder {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-}
 
-.dropdown-select {
-    background-image: url("data:image/svg+xml,%3Csvg width='14' height='8' viewBox='0 0 14 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1 L7 7 L13 1' fill='none' stroke='%23313' stroke-width='1.5' stroke-linecap='butt' stroke-linejoin='miter' stroke-miterlimit='20'/%3E%3C/svg%3E");
-    
+    background-image: url("data:image/svg+xml,%3Csvg width='14' height='8' viewBox='0 0 14 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1 L7 7 L13 1' fill='none' stroke='%23313' stroke-width='1.5'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 10px center;
     background-position: right 4px center;
     background-size: 10px 5px;
 }
-/* Menu appears to the RIGHT instead of below */
+
 .dropdown-menu {
     position: absolute;
     left: 180px;
@@ -149,14 +134,18 @@ input::placeholder, textarea::placeholder {
     overflow-y: auto;
     z-index: 2000;
 }
+
 .dropdown-menu label {
     display: block;
     padding: 3px 10px;
     cursor: pointer;
 }
+
 .dropdown.open .dropdown-menu {
     display: block;
 }
+
+/* FORM LAYOUT */
 
 .form-row {
     display: grid;
@@ -171,6 +160,143 @@ input::placeholder, textarea::placeholder {
 }
 
 .form-row input[type="checkbox"] {
-    justify-self: start;   /* aligns checkbox to left edge of column */
-    margin-left: 0;        /* removes accidental indentation */
+    justify-self: start;
+    margin-left: 0;
+}
+
+#mainSection {
+    display: flex;
+    flex-direction: column;   /* stack elements vertically */
+    align-items: center;      /* center horizontally */
+    justify-content: flex-start; /* top alignment, you can use center if you want vertical centering */
+    padding: 60px 20px;
+    background: white;
+}
+
+/* Limit the form width and make it centered */
+#mainSection form {
+    width: 100%;
+    max-width: 400px; /* form won’t stretch too wide */
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* spacing between form rows */
+}
+
+#mainSection form button {
+    align-self: center;      /* center the button horizontally */
+    width: auto;             /* let it size naturally */
+    min-width: 120px;        /* optional: ensure it’s not too small */
+}
+
+/* ===== HEADER PART ===== */
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.hero {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 0 20px;
+  background: linear-gradient(135deg, #2E8B57 0%, #013220 50%, #228B22 100%);
+  background-size: 200% 200%;
+  animation: gradientMove 8s ease infinite;
+  color: #fff;
+  box-sizing: border-box;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 15px;               /* spacing between buttons */
+    justify-content: center; /* center horizontally */
+    margin-top: 20px;
+}
+
+.hero h1 {
+  margin: 0 0 8px 0;
+  font-size: 3.2rem;
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #ffffff;
+}
+
+.hero h1 span {
+  color: #bfffc2;
+}
+
+.hero p {
+  margin: 0 0 22px 0;
+  font-size: 1.15rem;
+  color: rgba(232,255,232,0.95);
+  max-width: 720px;
+  text-shadow: 0 4px 10px rgba(0,0,0,0.35);
+}
+
+
+/* MAIN SECTION */
+#mainSection {
+    padding: 40px;
+    background: white;
+}
+
+
+/* ================== BUTTON STYLES ================== */
+
+/* Base button styles for all buttons */
+.btn {
+    padding: 10px 22px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 25px;       /* more rounded */
+    border: 1px solid;         /* thin border */
+    cursor: pointer;
+    transition: all 0.3s ease;
+    outline: none;
+    background: transparent;    /* transparent by default */
+}
+
+/* Primary button: green text, green border, hover green background */
+.btn-primary {
+    color: #2E8B57;
+    border-color: #2E8B57;
+    background: transparent;
+}
+
+.btn-primary:hover {
+    background-color: #2E8B57;
+    color: white;
+}
+
+/* Outline button: green text, green border, hover green background */
+.btn-outline {
+    color: #2E8B57;
+    border-color: #2E8B57;
+    background: transparent;
+}
+
+.btn-outline:hover {
+    background-color: #2E8B57;
+    color: white;
+}
+
+/* Secondary button: “pressed” default, lifts on hover */
+.btn-secondary {
+    background-color: transparent; /* lifts on hover */
+    color: #fff;
+    border-color: #fff;
+    transform: translateY(0);
+    
+}
+
+.btn-secondary:hover {
+    color: white;
+    border-color: #2E8B57;
+    background-color: #2E8B57;   /* pressed by default */
 }
