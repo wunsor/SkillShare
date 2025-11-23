@@ -137,40 +137,38 @@ async function insertIsAvailable(availableTime, availableDays, timeZone, userID)
   const availableDaysArr = availableDays.split("");  
   const availableTimeArr = availableTime.split(""); 
 
-  // Mapping from number to 3-char day string
   const dayMap = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-  // Validate days (0-6)
   for (const day of availableDaysArr) {
     if (!"0123456".includes(day)) return false;
   }
 
-  // Validate times (0-9)
   for (const time of availableTimeArr) {
     if (!"0123456789".includes(time)) return false;
   }
 
-  // Validate timezone length
   if (timeZone.length !== 3) return false;
 
-  // Insert into database
   for (const day of availableDaysArr) {
     const dayStr = dayMap[parseInt(day)]; 
     for (const time of availableTimeArr) {
       const res = await withOracleDB(async (connection) => {
         const result = await connection.execute(
           `INSERT INTO IsAvailable (AvailableSlot, AvailableDay, Timezone, UserID)
-           VALUES (:availableTime, :availableDay, :timeZone, :userID)`,
+           VALUES (:availableSlot, :availableDay, :timezone, :userID)`,
           {
-            availableTime: parseInt(time),
-            availableDay: dayStr,   
-            timeZone,
+            availableSlot: parseInt(time),    
+            availableDay: dayStr,              
+            timezone: timeZone,           
             userID: parseInt(userID)
           },
           { autoCommit: true }
         );
         return result.rowsAffected && result.rowsAffected > 0;
-      }).catch(() => false);
+      }).catch((err) => {
+        console.error('Insert error:', err);  // Add logging
+        return false;
+      });
 
       if (!res) return false;
     }
@@ -178,7 +176,6 @@ async function insertIsAvailable(availableTime, availableDays, timeZone, userID)
 
   return true;
 }
-
 
 // Helper to insert teaching skills
 async function insertTeachingSkills(userID, teachingSkills) {

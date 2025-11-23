@@ -3,7 +3,9 @@ const appService = require("./appService");
 const { 
   insertUserWithContactAndLanguage, 
   insertUserType, 
-  insertIsAvailable 
+  insertIsAvailable,
+  insertTeachingSkills,
+  insertLearningSkills
 } = require("./appService");
 const router = express.Router();
 
