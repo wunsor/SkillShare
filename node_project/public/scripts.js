@@ -12,7 +12,6 @@
  * 
  */
 
-
 // This function checks the database connection and updates its status on the frontend.
 async function checkDbConnection() {
     const statusElem = document.getElementById('dbStatus');
@@ -35,87 +34,133 @@ async function checkDbConnection() {
         statusElem.textContent = 'connection timed out';  // Adjust error handling if required.
     });
 }
-
-// Fetches data from the demotable and displays it.
-async function fetchAndDisplayUsers() {
-    const tableElement = document.getElementById('demotable');
-    const tableBody = tableElement.querySelector('tbody');
-
-    const response = await fetch('/demotable', {
-        method: 'GET'
-    });
-
-    const responseData = await response.json();
-    const demotableContent = responseData.data;
-
-    // Always clear old, already fetched data before new fetching process.
-    if (tableBody) {
-        tableBody.innerHTML = '';
-    }
-
-    demotableContent.forEach(user => {
-        const row = tableBody.insertRow();
-        user.forEach((field, index) => {
-            const cell = row.insertCell(index);
-            cell.textContent = field;
-        });
-    });
-}
-
-// This function resets or initializes the demotable.
-async function resetDemotable() {
-    const response = await fetch("/initiate-demotable", {
-        method: 'POST'
-    });
-    const responseData = await response.json();
-
-    if (responseData.success) {
-        const messageElement = document.getElementById('resetResultMsg');
-        messageElement.textContent = "demotable initiated successfully!";
-        fetchTableData();
-    } else {
-        alert("Error initiating table!");
-    }
-}
+// once we get id we need it for other queries
+let id;
+// Dictionaries
+let teachingSkills = {};
+let learningSkills = {};
+let isTeacher;
+let isLearner;
 
 // Inserts new records into the demotable.
-async function insertDemotable(event) {
+async function createUser(event) {
     event.preventDefault();
+    const messageElement = document.getElementById("createUserMessage");
+    messageElement.textContent = "";
+    id = document.getElementById('id').value;
+    const name = document.getElementById('name').value;
+    const phoneNumber = document.getElementById('phone').value;
+    isTeacher = document.getElementById('booleanIsTeacher').checked;
+    isLearner = document.getElementById('booleanIsLearner').checked;
 
-    const idValue = document.getElementById('insertId').value;
-    const nameValue = document.getElementById('insertName').value;
+    const language = document.getElementById('language').value;
+    const payload = {
+            id: id,
+            name: name,
+            phone: phoneNumber,
+            language: language,
+            booleanIsTeacher: isTeacher,
+            booleanIsLearner: isLearner,
+    }
 
-    const response = await fetch('/insert-demotable', {
+    console.log("JSON payload:", JSON.stringify(payload, null, 2));
+
+    const response = await fetch('/create-user', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-            id: idValue,
-            name: nameValue
-        })
+        body: JSON.stringify(payload)
     });
 
     const responseData = await response.json();
-    const messageElement = document.getElementById('insertResultMsg');
 
     if (responseData.success) {
-        messageElement.textContent = "Data inserted successfully!";
-        fetchTableData();
+        messageElement.textContent = "User Created! Let's Learn a bit more about you!";
+        messageElement.style.color = "green";
+        document.getElementById("create-user").classList.add("hidden");
+        const stage2 = document.getElementById("signupStage2");
+        stage2.classList.remove("hidden");
+        // Conditional rendering based on stage 1 checkboxes
+        const teachContainer = document.getElementById('teachSkillsContainer');
+        const learnContainer = document.getElementById('learnSkillsContainer');
+
+        if (teachContainer) {
+            if (isTeacher) teachContainer.classList.remove('hidden');
+            else teachContainer.classList.add('hidden');
+        }
+
+        if (learnContainer) {
+            if (isLearner) learnContainer.classList.remove('hidden');
+            else learnContainer.classList.add('hidden');
+        }
     } else {
-        messageElement.textContent = "Error inserting data!";
+        const errorMsg = responseData.msg;
+        messageElement.textContent = `Error: ${errorMsg}`;
+        messageElement.style.color = "red";
     }
 }
 
+    async function addUserData(event) {
+        event.preventDefault();
+        const messageElement = document.getElementById("createUserMessage");
+        messageElement.textContent = "";
+
+        // Concatenate selected days
+        const dayCheckboxes = document.querySelectorAll('#daysSelect ~ .dropdown-menu input[type="checkbox"]');
+        let selectedDays = '';
+        dayCheckboxes.forEach(cb => { if(cb.checked) selectedDays += cb.value; });
+
+        // Concatenate selected time slots
+        const timeCheckboxes = document.querySelectorAll('#timeSelect ~ .dropdown-menu input[type="checkbox"]');
+        let selectedTimes = '';
+        timeCheckboxes.forEach(cb => { if(cb.checked) selectedTimes += cb.value; });
+
+        const timeZone = document.getElementById('timeZone').value;
+
+        const payload = {
+            id: id,
+            availableDays: selectedDays,
+            availableTimeSlots: selectedTimes,
+            timeZone: timeZone,
+            teachingSkills: teachingSkills,
+            learningSkills: learningSkills
+        };
+
+        console.log("JSON payload:", JSON.stringify(payload, null, 2));
+        try {
+            const response = await fetch('/user-data', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const responseData = await response.json();
+
+            if (responseData.success) {
+                messageElement.textContent = "User Data Added! You're all set!";
+                messageElement.style.color = "green";
+            } else {
+                const errorMsg = responseData.internal || responseData.msg || "Unknown error";
+                messageElement.textContent = `Error: ${errorMsg}`;
+                messageElement.style.color = "red";
+            }
+        } catch (err) {
+            messageElement.textContent = `Error: ${err.message}`;
+            messageElement.style.color = "red";
+        }
+    }
+
+
 // Updates names in the demotable.
-async function updateNameDemotable(event) {
+async function updateName(event) {
     event.preventDefault();
 
     const oldNameValue = document.getElementById('updateOldName').value;
     const newNameValue = document.getElementById('updateNewName').value;
 
-    const response = await fetch('/update-name-demotable', {
-        method: 'POST',
+    const response = await fetch('/updateName', {
+        method: 'PUT',
         headers: {
             'Content-Type': 'application/json'
         },
@@ -130,7 +175,6 @@ async function updateNameDemotable(event) {
 
     if (responseData.success) {
         messageElement.textContent = "Name updated successfully!";
-        fetchTableData();
     } else {
         messageElement.textContent = "Error updating name!";
     }
@@ -154,21 +198,191 @@ async function countDemotable() {
     }
 }
 
+// Deletes a skill for a user
+async function deleteSkill() {
+    const userID = document.getElementById('UserID').value;
+    const skillToDelete = document.getElementById('skillToDelete').value;
+    const response = await fetch("/delete-skill", {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            userID: userID,
+            skillName: skillToDelete
+        })
+    });
 
-// ---------------------------------------------------------------
-// Initializes the webpage functionalities.
-// Add or remove event listeners based on the desired functionalities.
-window.onload = function() {
-    checkDbConnection();
-    fetchTableData();
-    document.getElementById("resetDemotable").addEventListener("click", resetDemotable);
-    document.getElementById("insertDemotable").addEventListener("submit", insertDemotable);
-    document.getElementById("updataNameDemotable").addEventListener("submit", updateNameDemotable);
-    document.getElementById("countDemotable").addEventListener("click", countDemotable);
-};
+    const responseData = await response.json();
+    const messageElement = document.getElementById('deleteResultMsg');
 
-// General function to refresh the displayed table data. 
-// You can invoke this after any table-modifying operation to keep consistency.
-function fetchTableData() {
-    fetchAndDisplayUsers();
+    if (responseData.success) {
+        const tupleCount = responseData.count;
+        messageElement.textContent = `Deleted`;
+    } else {
+        alert("Error in delete!");
+    }
 }
+
+// Finds a person who teaches a skill
+async function findPerson() {
+    const availableDay = document.getElementById('availablePersonDays').value;
+    const skillName = document.getElementById('skillNamePerson').value;
+    const isTeacher = document.getElementById('booleanIsTeacherPerson').value;
+    const response = await fetch("/selected-users", {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            availableDay: availableDay,
+            skillName: skillName,
+            booleanIsTeacher: isTeacher
+        })
+    });
+
+    const responseData = await response.json();
+    const messageElement = document.getElementById('deleteResultMsg');
+
+    if (responseData.success) {
+        const tupleCount = responseData.count;
+        messageElement.textContent = `Found`;
+    } else {
+        alert("Error in find!");
+    }
+}
+
+// This is needed coz when its hidden and you try to load then it always gives null afterwards
+// so put all event listener creation stuff here pls
+
+document.addEventListener('DOMContentLoaded', () => {
+    // ----------------------------
+    // Listening
+    // ----------------------------
+    checkDbConnection();
+
+    const resetBtn = document.getElementById("resetDemotable");
+    if (resetBtn) resetBtn.addEventListener("click", resetDemotable);
+
+    const createUserForm = document.getElementById("create-user");
+    if (createUserForm) createUserForm.addEventListener("submit", createUser);
+
+    const finishBtn = document.getElementById("finishSignupBtn");
+    if (finishBtn) finishBtn.addEventListener("click", addUserData);
+
+    const updateNameForm = document.getElementById("updateName");
+    if (updateNameForm) updateNameForm.addEventListener("submit", updateName);
+
+    const deleteSkillForm = document.getElementById("deleteSkill");
+    if (deleteSkillForm) deleteSkillForm.addEventListener("submit", deleteSkill);
+
+    const findPersonForm = document.getElementById("findPerson");
+    if (findPersonForm) findPersonForm.addEventListener("submit", findPerson);
+
+    const countBtn = document.getElementById("countDemotable");
+    if (countBtn) countBtn.addEventListener("click", countDemotable);
+
+    // ----------------------------
+    // Signup/Login toggle
+    // ----------------------------
+    const showSignupBtn = document.getElementById("showSignupBtn");
+    const showLoginBtn = document.getElementById("showLoginBtn");
+    const signupForm = document.getElementById("create-user");
+    const loginSection = document.getElementById("loginSection");
+    const mainSection = document.getElementById("mainSection");
+
+    if (showSignupBtn && signupForm && loginSection && mainSection) {
+        showSignupBtn.addEventListener("click", () => {
+            mainSection.classList.remove("hidden");
+            signupForm.parentElement.classList.remove("hidden");
+            loginSection.classList.add("hidden");
+            mainSection.scrollIntoView({ behavior: "smooth" });
+            signupForm.scrollIntoView({ behavior: "smooth" });
+        });
+    }
+
+    if (showLoginBtn && signupForm && loginSection && mainSection) {
+        showLoginBtn.addEventListener("click", () => {
+            mainSection.classList.remove("hidden");
+            loginSection.classList.remove("hidden");
+            signupForm.parentElement.classList.add("hidden");
+            mainSection.scrollIntoView({ behavior: "smooth" });
+            loginSection.scrollIntoView({ behavior: "smooth" });
+        });
+    }
+
+    // ----------------------------
+    // Dropdowns
+    // ----------------------------
+    const dropdowns = document.querySelectorAll('.dropdown');
+    if (dropdowns.length > 0) {
+        document.addEventListener('click', function(e) {
+            dropdowns.forEach(drop => {
+                if (drop.querySelector('.dropdown-select')?.contains(e.target)) {
+                    drop.classList.toggle('open');
+                } else if (!drop.querySelector('.dropdown-menu')?.contains(e.target)) {
+                    drop.classList.remove('open');
+                }
+            });
+        });
+    }
+    // Expose delete functions
+    window.removeTeachingSkill = function(skill) {
+        delete teachingSkills[skill];
+        updateSkillLists();
+    };
+    window.removeLearningSkill = function(skill) {
+        delete learningSkills[skill];
+        updateSkillLists();
+    };
+
+    // Enter key listeners
+    document.getElementById("teachSkillInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            const skill = e.target.value.trim();
+            const prof = document.getElementById("teachProficiency").value;
+            if (!skill) return;
+            teachingSkills[skill] = Number(prof);
+            updateSkillLists();
+            e.target.value = "";
+        }
+    });
+
+    document.getElementById("learnSkillInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            const skill = e.target.value.trim();
+            const prof = document.getElementById("learnProficiency").value;
+            if (!skill) return;
+            learningSkills[skill] = Number(prof);
+            updateSkillLists();
+            e.target.value = "";
+        }
+    });
+
+    // Update lists
+    function updateSkillLists() {
+        const teachList = document.getElementById("teachSkillsList");
+        const learnList = document.getElementById("learnSkillsList");
+
+        teachList.innerHTML = "";
+        Object.entries(teachingSkills).forEach(([skill, prof]) => {
+            teachList.innerHTML += `
+                <li>${skill} — ${prof}
+                    <span class="skill-remove" onclick="removeTeachingSkill('${skill}')">×</span>
+                </li>
+            `;
+        });
+
+        learnList.innerHTML = "";
+        Object.entries(learningSkills).forEach(([skill, prof]) => {
+            learnList.innerHTML += `
+                <li>${skill} — ${prof}
+                    <span class="skill-remove" onclick="removeLearningSkill('${skill}')">×</span>
+                </li>
+            `;
+        });
+    }
+});
+

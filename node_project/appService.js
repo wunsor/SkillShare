@@ -72,103 +72,48 @@ async function testOracleConnection() {
   });
 }
 
-async function fetchDemotableFromDb() {
-  return await withOracleDB(async (connection) => {
-    const result = await connection.execute("SELECT * FROM DEMOTABLE");
-    return result.rows;
-  }).catch(() => {
-    return [];
-  });
-}
-
-async function initiateDemotable() {
+async function insertUserWithContactAndLanguage(id, name, phone, language) {
   return await withOracleDB(async (connection) => {
     try {
-      await connection.execute(`DROP TABLE DEMOTABLE`);
+      // Insert into ContactNames
+      const contactRes = await connection.execute(
+        `INSERT INTO ContactNames (PhoneContact, Name) VALUES (:phone, :name)`,
+        [phone, name],
+      );
+
+      if (!contactRes.rowsAffected || contactRes.rowsAffected === 0) {
+        throw new Error("Failed to insert into ContactNames");
+      }
+
+      // Insert into Users
+      const userRes = await connection.execute(
+        `INSERT INTO Users (UserID, PhoneContact) VALUES (:id, :phone)`,
+        [id, phone],
+      );
+
+      if (!userRes.rowsAffected || userRes.rowsAffected === 0) {
+        throw new Error("Failed to insert into Users");
+      }
+
+      // Insert into Speaks
+      const speakRes = await connection.execute(
+        `INSERT INTO Speaks (UserID, LanguageName) VALUES (:id, :language)`,
+        [id, language],
+      );
+
+      if (!speakRes.rowsAffected || speakRes.rowsAffected === 0) {
+        throw new Error(`Failed to insert language ${language} into Speaks`);
+      }
+
+      // Commit all changes
+      await connection.commit();
+      return true;
     } catch (err) {
-      console.log("Table might not exist, proceeding to create...");
+      // Rollback if anything fails
+      await connection.rollback();
+      console.error(err.message);
+      return false;
     }
-
-    const result = await connection.execute(`
-      CREATE TABLE DEMOTABLE
-      (
-        id   NUMBER PRIMARY KEY,
-        name VARCHAR2(20)
-      )
-    `);
-    return true;
-  }).catch(() => {
-    return false;
-  });
-}
-
-async function insertDemotable(id, name) {
-  return await withOracleDB(async (connection) => {
-    const result = await connection.execute(
-      `INSERT INTO DEMOTABLE (id, name)
-       VALUES (:id, :name)`,
-      [id, name],
-      { autoCommit: true },
-    );
-
-    return result.rowsAffected && result.rowsAffected > 0;
-  }).catch(() => {
-    return false;
-  });
-}
-
-async function updateNameDemotable(oldName, newName) {
-  return await withOracleDB(async (connection) => {
-    const result = await connection.execute(
-      `UPDATE DEMOTABLE
-       SET name=:newName
-       where name = :oldName`,
-      [newName, oldName],
-      { autoCommit: true },
-    );
-
-    return result.rowsAffected && result.rowsAffected > 0;
-  }).catch(() => {
-    return false;
-  });
-}
-
-async function countDemotable() {
-  return await withOracleDB(async (connection) => {
-    const result = await connection.execute("SELECT Count(*) FROM DEMOTABLE");
-    return result.rows[0][0];
-  }).catch(() => {
-    return -1;
-  });
-}
-
-async function insertPhoneContact(name, phone) {
-  return await withOracleDB(async (connection) => {
-    const result = await connection.execute(
-      `INSERT INTO ContactNames (Name, PhoneContact)
-       VALUES (:name, :phoneContact)`,
-      [name, phone],
-      { autoCommit: true },
-    );
-
-    return result.rowsAffected && result.rowsAffected > 0;
-  }).catch(() => {
-    return false;
-  });
-}
-
-async function insertUser(id, phone) {
-  const insertUserRes = await withOracleDB(async (connection) => {
-    const result = await connection.execute(
-      `INSERT INTO Users (UserID, PhoneContact)
-       VALUES (:id, :phoneContact)`,
-      [id, phone],
-      { autoCommit: true },
-    );
-
-    return result.rowsAffected && result.rowsAffected > 0;
-  }).catch(() => {
-    return false;
   });
 }
 
@@ -189,52 +134,83 @@ async function insertUserType(userType, id) {
 }
 
 async function insertIsAvailable(availableTime, availableDays, timeZone, userID) {
-  const availableDaysArr = availableDays.split("");
-  const availableTimeArr = availableDays.split("");
+  const availableDaysArr = availableDays.split("");  
+  const availableTimeArr = availableTime.split(""); 
 
-  // validate dates (can be between 0-6)
-  for (const date of availableDaysArr) {
-    if (!"0123456".split("").every(x => x != date)) {
-      return false;
-    }
+  const dayMap = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  for (const day of availableDaysArr) {
+    if (!"0123456".includes(day)) return false;
   }
 
-  // validate time (can be between 0-9)
   for (const time of availableTimeArr) {
-    if (!"0123456789".split("").every(x => x != time)) {
-      return false;
-    }
+    if (!"0123456789".includes(time)) return false;
   }
 
-  if (timeZone.length != 3) {
-    return false;
-  }
+  if (timeZone.length !== 3) return false;
 
-  // wrote a nested for loop. my prospects of passing a leetcode interview just went to 0%
-  for (const date of availableDaysArr) {
+  for (const day of availableDaysArr) {
+    const dayStr = dayMap[parseInt(day)]; 
     for (const time of availableTimeArr) {
       const res = await withOracleDB(async (connection) => {
         const result = await connection.execute(
-          `INSERT INTO IsAvailable
-           VALUES (AvailableTime, AvailableDate, Timezone,
-                   UserID) VALUES (:availableTime, :availableDate, :timeZone, userID)`,
-          [parseInt(time), parseInt(date), timeZone, parseInt(userID)],
-          { autoCommit: true },
+          `INSERT INTO IsAvailable (AvailableSlot, AvailableDay, Timezone, UserID)
+           VALUES (:availableSlot, :availableDay, :timezone, :userID)`,
+          {
+            availableSlot: parseInt(time),    
+            availableDay: dayStr,              
+            timezone: timeZone,           
+            userID: parseInt(userID)
+          },
+          { autoCommit: true }
         );
-
         return result.rowsAffected && result.rowsAffected > 0;
-      }).catch(() => {
+      }).catch((err) => {
+        console.error('Insert error:', err);  // Add logging
         return false;
       });
 
-      if (!res) {
-        return false;
-      }
+      if (!res) return false;
     }
   }
 
   return true;
 }
+
+// Helper to insert teaching skills
+async function insertTeachingSkills(userID, teachingSkills) {
+    for (const [skillName, prof] of Object.entries(teachingSkills)) {
+        const result = await withOracleDB(async (connection) => {
+            return await connection.execute(
+                `INSERT INTO Teaches (UserID, TeachingProficiency, SkillName)
+                 VALUES (:userID, :prof, :skill)`,
+                { userID: parseInt(userID), prof, skill: skillName },
+                { autoCommit: true }
+            );
+        }).catch(() => false);
+
+        if (!result) return false;
+    }
+    return true;
+}
+
+// Helper to insert learning skills
+async function insertLearningSkills(userID, learningSkills) {
+    for (const [skillName, prof] of Object.entries(learningSkills)) {
+        const result = await withOracleDB(async (connection) => {
+            return await connection.execute(
+                `INSERT INTO Learns (UserID, DesiredProficiency, SkillName)
+                 VALUES (:userID, :prof, :skill)`,
+                { userID: parseInt(userID), prof, skill: skillName },
+                { autoCommit: true }
+            );
+        }).catch(() => false);
+
+        if (!result) return false;
+    }
+    return true;
+}
+
 
 async function updateUserName(oldName, newName) {
   return await withOracleDB(async (connection) => {
@@ -390,13 +366,7 @@ async function getCategoryWithMostUniqueSkills() {
 
 module.exports = {
   testOracleConnection,
-  fetchDemotableFromDb,
-  initiateDemotable,
-  insertDemotable,
-  updateNameDemotable,
-  countDemotable,
-  insertUser,
-  insertPhoneContact,
+  insertUserWithContactAndLanguage,
   insertUserType,
   insertIsAvailable,
   updateUserName,
@@ -406,4 +376,6 @@ module.exports = {
   groupBySkill,
   getSkillsWithHigherAverageRating,
   getCategoryWithMostUniqueSkills,
+  insertLearningSkills,
+  insertTeachingSkills
 };

@@ -1,7 +1,12 @@
 const express = require("express");
 const appService = require("./appService");
-const { insertUser, insertPhoneContact, insertUserType, insertIsAvailable } = require("./appService");
-
+const { 
+  insertUserWithContactAndLanguage, 
+  insertUserType, 
+  insertIsAvailable,
+  insertTeachingSkills,
+  insertLearningSkills
+} = require("./appService");
 const router = express.Router();
 
 // ----------------------------------------------------------
@@ -16,111 +21,61 @@ router.get("/check-db-connection", async (req, res) => {
   }
 });
 
-router.get("/demotable", async (req, res) => {
-  const tableContent = await appService.fetchDemotableFromDb();
-  res.json({ data: tableContent });
-});
-
-router.post("/initiate-demotable", async (req, res) => {
-  const initiateResult = await appService.initiateDemotable();
-  if (initiateResult) {
-    res.json({ success: true });
-  } else {
-    res.status(500).json({ success: false });
-  }
-});
-
-router.post("/insert-demotable", async (req, res) => {
-  const { id, name } = req.body;
-  const insertResult = await appService.insertDemotable(id, name);
-  if (insertResult) {
-    res.json({ success: true });
-  } else {
-    res.status(500).json({ success: false });
-  }
-});
-
-router.post("/update-name-demotable", async (req, res) => {
-  const { oldName, newName } = req.body;
-  const updateResult = await appService.updateNameDemotable(oldName, newName);
-  if (updateResult) {
-    res.json({ success: true });
-  } else {
-    res.status(500).json({ success: false });
-  }
-});
-
-router.get("/count-demotable", async (req, res) => {
-  const tableCount = await appService.countDemotable();
-  if (tableCount >= 0) {
-    res.json({
-      success: true,
-      count: tableCount,
-    });
-  } else {
-    res.status(500).json({
-      success: false,
-      count: tableCount,
-    });
-  }
-});
-
 // users stuff
+
 router.post("/create-user", async (req, res) => {
-  const {
-    id,
-    name,
-    phone,
-    booleanIsTeacher,
-    booleanIsLearner,
-    availableDays,
-    availableTimeSlots,
-    timeZone,
-  } = req.body;
+  try {
+    const { id, name, phone, language, booleanIsTeacher, booleanIsLearner } = req.body;
+    
+    // Insert user
+    const insertUserRes = await insertUserWithContactAndLanguage(id, name, phone, language);
+    if (!insertUserRes) return res.status(500).json({ success: false, msg: "User already exists." });
 
-  let userType = "";
-  if (booleanIsTeacher === true) {
-    userType = "Teacher";
-  }
-  if (booleanIsLearner === true) {
-    userType = "Learner";
-  }
-  if (userType === "") {
-    res.status(500).json({
-      success: false,
-    });
-  }
+    // Validate user type
+    if (!booleanIsTeacher && !booleanIsLearner) return res.status(400).json({ success: false, msg: "User must be teacher or learner" });
 
-  const insertPhoneContactRes = await insertPhoneContact(name, phone);
-  if (!insertPhoneContactRes) {
-    res.status(500).json({
-      success: false,
-    });
-  }
+    // Insert user types
+    if (booleanIsTeacher) {
+      const insertTeacherRes = await insertUserType("Teacher", id);
+      if (!insertTeacherRes) return res.status(500).json({ success: false, msg: "Insert teacher failed" });
+    }
 
-  const insertUserRes = await insertUser(id, phone);
-  if (!insertUserRes) {
-    res.status(500).json({
-      success: false,
-    });
-  }
+    if (booleanIsLearner) {
+      const insertLearnerRes = await insertUserType("Learner", id);
+      if (!insertLearnerRes) return res.status(500).json({ success: false, msg: "Insert learner failed" });
+    }
 
-  const insertUserTypeRes = await insertUserType(userType, id);
-  if (!insertUserTypeRes) {
-    res.status(500).json({
-      success: false,
-    });
+    return res.status(200).json({ success: true });
+  } catch (err) {
+    console.error("Error in /create-user:", err);
+    return res.status(500).json({ success: false, msg: err.message || "Unknown internal server error"});
   }
-
-  const insertIsAvailableRes = await insertIsAvailable(availableTimeSlots, availableDays, timeZone, id);
-  if (!insertIsAvailableRes) {
-    res.status(500).json({
-      success: false,
-    });
-  }
-
-  res.status(200).json({ success: true });
 });
+
+router.post("/user-data", async (req, res) => {
+    const { id, availableDays, availableTimeSlots, timeZone, teachingSkills, learningSkills } = req.body;
+
+    try {
+        // Insert availability
+        const availInserted = await insertIsAvailable(availableTimeSlots, availableDays, timeZone, id);
+        if (!availInserted) {
+            return res.status(500).json({ success: false, msg: "Error inserting availability" });
+        }
+
+        const teachingRes = await insertTeachingSkills(id, teachingSkills);
+        if (!teachingRes) return res.status(500).json({ success: false, msg: "Error inserting teaching skills" });
+
+        const learningRes = await insertLearningSkills(id, learningSkills);
+        if (!learningRes) return res.status(500).json({ success: false, msg: "Error inserting learning skills" });
+
+        return res.status(200).json({ success: true }); 
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ success: false, msg: err.message || "Unknown internal server error" });
+    }
+});
+
+
 
 router.put("/update-user-name", async (req, res) => {
   const { oldName, newName } = req.body;
