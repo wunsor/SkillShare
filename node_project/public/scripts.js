@@ -39,6 +39,8 @@ let id;
 // Dictionaries
 let teachingSkills = {};
 let learningSkills = {};
+let isTeacher;
+let isLearner;
 
 // Inserts new records into the demotable.
 async function createUser(event) {
@@ -48,8 +50,8 @@ async function createUser(event) {
     id = document.getElementById('id').value;
     const name = document.getElementById('name').value;
     const phoneNumber = document.getElementById('phone').value;
-    const isTeacher = document.getElementById('booleanIsTeacher').checked;
-    const isLearner = document.getElementById('booleanIsLearner').checked;
+    isTeacher = document.getElementById('booleanIsTeacher').checked;
+    isLearner = document.getElementById('booleanIsLearner').checked;
 
     const language = document.getElementById('language').value;
     const payload = {
@@ -79,13 +81,6 @@ async function createUser(event) {
         document.getElementById("create-user").classList.add("hidden");
         const stage2 = document.getElementById("signupStage2");
         stage2.classList.remove("hidden");
-
-        // Conditional rendering based on stage 1 checkboxes
-        const teachContainer = document.getElementById('teachSkillsContainer');
-        const learnContainer = document.getElementById('learnSkillsContainer');
-
-        teachContainer.style.display = isTeacher ? 'block' : 'none';
-        learnContainer.style.display = isLearner ? 'block' : 'none';
     } else {
         const errorMsg = responseData.internal || responseData.msg || "Unknown error";
         messageElement.textContent = `Error: ${errorMsg}`;
@@ -273,6 +268,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const countBtn = document.getElementById("countDemotable");
     if (countBtn) countBtn.addEventListener("click", countDemotable);
+
+    // Conditional rendering based on stage 1 checkboxes
+    const teachContainer = document.getElementById('teachSkillsContainer');
+    const learnContainer = document.getElementById('learnSkillsContainer');
+
+    teachContainer.style.display = isTeacher ? 'block' : 'none';
+    learnContainer.style.display = isLearner ? 'block' : 'none';
 
     // ----------------------------
     // Signup/Login toggle

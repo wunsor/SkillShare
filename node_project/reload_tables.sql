@@ -287,16 +287,32 @@ VALUES (5, 6045555555);
 
 
 -- 5 Availabilities
-INSERT INTO Availability (AvailableSlot, AvailableDay, Timezone, SlotStatus)
-VALUES (1, 'Mon', 'PST', 'Open');
-INSERT INTO Availability (AvailableSlot, AvailableDay, Timezone, SlotStatus)
-VALUES (2, 'Tue', 'PST', 'Open');
-INSERT INTO Availability (AvailableSlot, AvailableDay, Timezone, SlotStatus)
-VALUES (3, 'Wed', 'EST', 'Booked');
-INSERT INTO Availability (AvailableSlot, AvailableDay, Timezone, SlotStatus)
-VALUES (4, 'Thu', 'PST', 'Open');
-INSERT INTO Availability (AvailableSlot, AvailableDay, Timezone, SlotStatus)
-VALUES (5, 'Fri', 'PST', 'Cancelled');
+-- INSERT INTO Availability (AvailableSlot, AvailableDay, Timezone, SlotStatus)
+-- VALUES (1, 'Mon', 'PST', 'Open');
+-- INSERT INTO Availability (AvailableSlot, AvailableDay, Timezone, SlotStatus)
+-- VALUES (2, 'Tue', 'PST', 'Open');
+-- INSERT INTO Availability (AvailableSlot, AvailableDay, Timezone, SlotStatus)
+-- VALUES (3, 'Wed', 'EST', 'Booked');
+-- INSERT INTO Availability (AvailableSlot, AvailableDay, Timezone, SlotStatus)
+-- VALUES (4, 'Thu', 'PST', 'Open');
+-- INSERT INTO Availability (AvailableSlot, AvailableDay, Timezone, SlotStatus)
+-- VALUES (5, 'Fri', 'PST', 'Cancelled');
+
+BEGIN
+  FOR d IN ('Mon','Tue','Wed','Thu','Fri','Sat','Sun') LOOP
+    FOR s IN 0..9 LOOP
+      FOR tz IN ('PST','EST','MST','CST', 'IST', 'UTC') LOOP  -- include all timezones you plan to support
+        BEGIN
+          INSERT INTO Availability (AvailableSlot, AvailableDay, Timezone, SlotStatus)
+          VALUES (s, d, tz, 'Open');
+        EXCEPTION
+          WHEN DUP_VAL_ON_INDEX THEN
+            NULL; -- skip if already exists
+        END;
+      END LOOP;
+    END LOOP;
+  END LOOP;
+END;
 
 -- 5 IsAvailables
 INSERT INTO IsAvailable (AvailableSlot, AvailableDay, Timezone, UserID)
