@@ -1,7 +1,10 @@
 const express = require("express");
 const appService = require("./appService");
-const { insertUser, insertPhoneContact, insertUserType, insertIsAvailable } = require("./appService");
-
+const { 
+  insertUserWithContactAndLanguage, 
+  insertUserType, 
+  insertIsAvailable 
+} = require("./appService");
 const router = express.Router();
 
 // ----------------------------------------------------------
