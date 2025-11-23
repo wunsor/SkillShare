@@ -88,20 +88,20 @@ async function createUser(event) {
     const isTeacher = document.getElementById('booleanIsTeacher').checked;
     const isLearner = document.getElementById('booleanIsLearner').checked;
     // Concatenate selected days
-    const dayCheckboxes = document.querySelectorAll('#daysSelect ~ .dropdown-menu input[type="checkbox"]');
-    let selectedDays = '';
-    dayCheckboxes.forEach((cb, idx) => {
-        if(cb.checked) selectedDays += cb.value;
-    });
+    // const dayCheckboxes = document.querySelectorAll('#daysSelect ~ .dropdown-menu input[type="checkbox"]');
+    // let selectedDays = '';
+    // dayCheckboxes.forEach((cb, idx) => {
+    //     if(cb.checked) selectedDays += cb.value;
+    // });
 
     // Concatenate selected time slots
-    const timeCheckboxes = document.querySelectorAll('#timeSelect ~ .dropdown-menu input[type="checkbox"]');
-    let selectedTimes = '';
-    timeCheckboxes.forEach((cb, idx) => {
-        if(cb.checked) selectedTimes += cb.value;
-    });
+    // const timeCheckboxes = document.querySelectorAll('#timeSelect ~ .dropdown-menu input[type="checkbox"]');
+    // let selectedTimes = '';
+    // timeCheckboxes.forEach((cb, idx) => {
+    //     if(cb.checked) selectedTimes += cb.value;
+    // });
     const language = document.getElementById('language').value;
-    const timeZone = document.getElementById('timeZone').value;
+    // const timeZone = document.getElementById('timeZone').value;
 
     const payload = {
             id: id,
