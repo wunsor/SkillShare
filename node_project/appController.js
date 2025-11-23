@@ -27,7 +27,7 @@ router.post("/create-user", async (req, res) => {
 
     // Insert user
     const insertUserRes = await insertUserWithContactAndLanguage(id, name, phone, language);
-    if (!insertUserRes) return res.status(500).json({ success: false, msg: "Insert user failed" });
+    if (!insertUserRes) return res.status(500).json({ success: false, msg: "User already exists." });
 
     // Validate user type
     if (!booleanIsTeacher && !booleanIsLearner) return res.status(400).json({ success: false, msg: "User must be teacher or learner" });
@@ -46,7 +46,7 @@ router.post("/create-user", async (req, res) => {
     return res.status(200).json({ success: true });
   } catch (err) {
     console.error("Error in /create-user:", err);
-    return res.status(500).json({ success: false, msg: "Internal server error" });
+    return res.status(500).json({ success: false, msg: err.message || "Unknown internal server error"});
   }
 });
 

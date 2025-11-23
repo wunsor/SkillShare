@@ -12,7 +12,6 @@
  * 
  */
 
-
 // This function checks the database connection and updates its status on the frontend.
 async function checkDbConnection() {
     const statusElem = document.getElementById('dbStatus');
@@ -35,49 +34,6 @@ async function checkDbConnection() {
         statusElem.textContent = 'connection timed out';  // Adjust error handling if required.
     });
 }
-
-// Fetches data from the demotable and displays it.
-async function fetchAndDisplayUsers() {
-    const tableElement = document.getElementById('demotable');
-    const tableBody = tableElement.querySelector('tbody');
-
-    const response = await fetch('/demotable', {
-        method: 'GET'
-    });
-
-    const responseData = await response.json();
-    const demotableContent = responseData.data;
-
-    // Always clear old, already fetched data before new fetching process.
-    if (tableBody) {
-        tableBody.innerHTML = '';
-    }
-
-    demotableContent.forEach(user => {
-        const row = tableBody.insertRow();
-        user.forEach((field, index) => {
-            const cell = row.insertCell(index);
-            cell.textContent = field;
-        });
-    });
-}
-
-// This function resets or initializes the demotable.
-async function resetDemotable() {
-    const response = await fetch("/initiate-demotable", {
-        method: 'POST'
-    });
-    const responseData = await response.json();
-
-    if (responseData.success) {
-        const messageElement = document.getElementById('resetResultMsg');
-        messageElement.textContent = "demotable initiated successfully!";
-        fetchTableData();
-    } else {
-        alert("Error initiating table!");
-    }
-}
-
 
 // Inserts new records into the demotable.
 async function createUser(event) {
@@ -127,16 +83,17 @@ async function createUser(event) {
     });
 
     const responseData = await response.json();
-    const messageElement = document.getElementById('insertResultMsg');
+    const messageElement = document.getElementById("createUserMessage");
 
     if (responseData.success) {
-        messageElement.textContent = "Data inserted successfully!";
-        fetchTableData();
+        messageElement.textContent = "Yay! User created successfully!";
+        messageElement.style.color = "green";
     } else {
-        messageElement.textContent = "Error inserting data!";
+        const errorMsg = responseData.internal || responseData.msg || "Unknown error";
+        messageElement.textContent = `Error: ${errorMsg}`;
+        messageElement.style.color = "red";
     }
 }
-
 // Updates names in the demotable.
 async function updateName(event) {
     event.preventDefault();
