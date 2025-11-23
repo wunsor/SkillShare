@@ -78,6 +78,7 @@ async function resetDemotable() {
     }
 }
 
+
 // Inserts new records into the demotable.
 async function createUser(event) {
     event.preventDefault();

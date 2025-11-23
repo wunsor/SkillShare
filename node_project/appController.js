@@ -17,47 +17,34 @@ router.get("/check-db-connection", async (req, res) => {
 });
 
 // users stuff
+
 router.post("/create-user", async (req, res) => {
-  const {
-    id,
-    name,
-    phone,
-    language,
-    booleanIsTeacher,
-    booleanIsLearner
-  } = req.body;
+  try {
+    const { id, name, phone, language, booleanIsTeacher, booleanIsLearner } = req.body;
 
-  // We need to insert user before anything else
-  const insertUserRes = await insertUserWithContactAndLanguage(id, name, phone, language);
-  if (!insertUserRes) {
-    res.status(500).json({
-      success: false,
-    });
-  }
-  // A user can be BOTH a teacher and a learner
-  if (!booleanIsTeacher && ! booleanIsLearner) {
-    res.status(500).json({
-      success: false,
-    });
-  }
-  if (booleanIsTeacher === true) {
-    const insertUserTypeRes = await insertUserType("Teacher", id);
-    if (!insertUserTypeRes) {
-    res.status(500).json({
-      success: false,
-    });
-    }
-  }
-  if (booleanIsLearner === true) {
-    const insertUserTypeRes = await insertUserType("Learner", id);
-    if (!insertUserTypeRes) {
-    res.status(500).json({
-      success: false,
-    });
-    }
-  }
+    // Insert user
+    const insertUserRes = await insertUserWithContactAndLanguage(id, name, phone, language);
+    if (!insertUserRes) return res.status(500).json({ success: false, msg: "Insert user failed" });
 
-  res.status(200).json({ success: true });
+    // Validate user type
+    if (!booleanIsTeacher && !booleanIsLearner) return res.status(400).json({ success: false, msg: "User must be teacher or learner" });
+
+    // Insert user types
+    if (booleanIsTeacher) {
+      const insertTeacherRes = await insertUserType("Teacher", id);
+      if (!insertTeacherRes) return res.status(500).json({ success: false, msg: "Insert teacher failed" });
+    }
+
+    if (booleanIsLearner) {
+      const insertLearnerRes = await insertUserType("Learner", id);
+      if (!insertLearnerRes) return res.status(500).json({ success: false, msg: "Insert learner failed" });
+    }
+
+    return res.status(200).json({ success: true });
+  } catch (err) {
+    console.error("Error in /create-user:", err);
+    return res.status(500).json({ success: false, msg: "Internal server error" });
+  }
 });
 
 // router.post("/create-user", async (req, res) => {
