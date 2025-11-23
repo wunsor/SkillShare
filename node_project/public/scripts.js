@@ -95,7 +95,7 @@ async function createUser(event) {
             else learnContainer.classList.add('hidden');
         }
     } else {
-        const errorMsg = responseData.internal || responseData.msg || "Unknown error";
+        const errorMsg = responseData.msg;
         messageElement.textContent = `Error: ${errorMsg}`;
         messageElement.style.color = "red";
     }
