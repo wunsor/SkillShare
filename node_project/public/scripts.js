@@ -81,6 +81,19 @@ async function createUser(event) {
         document.getElementById("create-user").classList.add("hidden");
         const stage2 = document.getElementById("signupStage2");
         stage2.classList.remove("hidden");
+        // Conditional rendering based on stage 1 checkboxes
+        const teachContainer = document.getElementById('teachSkillsContainer');
+        const learnContainer = document.getElementById('learnSkillsContainer');
+
+        if (teachContainer) {
+            if (isTeacher) teachContainer.classList.remove('hidden');
+            else teachContainer.classList.add('hidden');
+        }
+
+        if (learnContainer) {
+            if (isLearner) learnContainer.classList.remove('hidden');
+            else learnContainer.classList.add('hidden');
+        }
     } else {
         const errorMsg = responseData.internal || responseData.msg || "Unknown error";
         messageElement.textContent = `Error: ${errorMsg}`;
@@ -268,13 +281,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const countBtn = document.getElementById("countDemotable");
     if (countBtn) countBtn.addEventListener("click", countDemotable);
-
-    // Conditional rendering based on stage 1 checkboxes
-    const teachContainer = document.getElementById('teachSkillsContainer');
-    const learnContainer = document.getElementById('learnSkillsContainer');
-
-    teachContainer.style.display = isTeacher ? 'block' : 'none';
-    learnContainer.style.display = isLearner ? 'block' : 'none';
 
     // ----------------------------
     // Signup/Login toggle
