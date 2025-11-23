@@ -1,22 +1,22 @@
-DROP TABLE SessionReview;
-DROP TABLE MeetingSession;
-DROP TABLE HasDetails;
-DROP TABLE PairingDetails;
-DROP TABLE PostalAddress;
-DROP TABLE AddressPostalCodes;
-DROP TABLE Learns;
-DROP TABLE Teaches;
-DROP TABLE Skills;
-DROP TABLE Paired;
-DROP TABLE Learner;
-DROP TABLE Teacher;
-DROP TABLE Certificate;
-DROP TABLE Speaks;
-DROP TABLE Languages;
-DROP TABLE IsAvailable;
-DROP TABLE Availability;
-DROP TABLE Users;
-DROP TABLE ContactNames;
+-- DROP TABLE SessionReview;
+-- DROP TABLE MeetingSession;
+-- DROP TABLE HasDetails;
+-- DROP TABLE PairingDetails;
+-- DROP TABLE PostalAddress;
+-- DROP TABLE AddressPostalCodes;
+-- DROP TABLE Learns;
+-- DROP TABLE Teaches;
+-- DROP TABLE Skills;
+-- DROP TABLE Paired;
+-- DROP TABLE Learner;
+-- DROP TABLE Teacher;
+-- DROP TABLE Certificate;
+-- DROP TABLE Speaks;
+-- DROP TABLE Languages;
+-- DROP TABLE IsAvailable;
+-- DROP TABLE Availability;
+-- DROP TABLE Users;
+-- DROP TABLE ContactNames;
 
 
 -- ContactName(PhoneContact: integer, Name : varchar)
@@ -30,7 +30,7 @@ CREATE TABLE ContactNames
 CREATE TABLE Users
 (
   UserID       integer PRIMARY KEY,
-  Name varchar(30)
+  Name varchar(30),
   PhoneContact integer,
   FOREIGN KEY (PhoneContact) REFERENCES ContactNames(PhoneContact)
     ON DELETE CASCADE
