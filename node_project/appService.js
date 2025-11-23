@@ -335,7 +335,6 @@ async function getCategoryWithMostUniqueSkills() {
 
 module.exports = {
   testOracleConnection,
-  countDemotable,
   insertUserWithContactAndLanguage,
   insertUserType,
   insertIsAvailable,
