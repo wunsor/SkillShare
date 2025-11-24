@@ -78,7 +78,7 @@ async function createUser(event) {
     if (responseData.success) {
         messageElement.textContent = "User Created! Let's Learn a bit more about you!";
         messageElement.style.color = "green";
-        document.getElementById("create-user").classList.add("hidden");
+        document.getElementById("signupSection").classList.add("hidden");
         const stage2 = document.getElementById("signupStage2");
         stage2.classList.remove("hidden");
         // Conditional rendering based on stage 1 checkboxes
@@ -103,7 +103,7 @@ async function createUser(event) {
 
     async function addUserData(event) {
         event.preventDefault();
-        const messageElement = document.getElementById("createUserMessage");
+        const messageElement = document.getElementById("addUserDataMessage");
         messageElement.textContent = "";
 
         // Concatenate selected days
