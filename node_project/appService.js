@@ -79,7 +79,7 @@ async function insertUserWithContactAndLanguage(id, name, phone, language) {
       try {
         const contactRes = await connection.execute(
           `INSERT INTO ContactNames (PhoneContact, Name) VALUES (:phone, :name)`,
-          [phone, name]
+          {phone, name}
         );
 
         if (!contactRes.rowsAffected || contactRes.rowsAffected === 0) {
@@ -93,7 +93,7 @@ async function insertUserWithContactAndLanguage(id, name, phone, language) {
       try {
         const userRes = await connection.execute(
           `INSERT INTO Users (UserID, PhoneContact) VALUES (:id, :phone)`,
-          [id, phone]
+          {id, phone}
         );
 
         if (!userRes.rowsAffected || userRes.rowsAffected === 0) {
@@ -107,7 +107,7 @@ async function insertUserWithContactAndLanguage(id, name, phone, language) {
       try {
         const speakRes = await connection.execute(
           `INSERT INTO Speaks (UserID, LanguageName) VALUES (:id, :language)`,
-          [id, language]
+          {id, language}
         );
 
         if (!speakRes.rowsAffected || speakRes.rowsAffected === 0) {
