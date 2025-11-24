@@ -76,46 +76,60 @@ async function insertUserWithContactAndLanguage(id, name, phone, language) {
   return await withOracleDB(async (connection) => {
     try {
       // Insert into ContactNames
-      const contactRes = await connection.execute(
-        `INSERT INTO ContactNames (PhoneContact, Name) VALUES (:phone, :name)`,
-        [phone, name],
-      );
+      try {
+        const contactRes = await connection.execute(
+          `INSERT INTO ContactNames (PhoneContact, Name) VALUES (:phone, :name)`,
+          [phone, name]
+        );
 
-      if (!contactRes.rowsAffected || contactRes.rowsAffected === 0) {
-        throw new Error("Failed to insert into ContactNames");
+        if (!contactRes.rowsAffected || contactRes.rowsAffected === 0) {
+          throw new Error("No rows inserted into ContactNames");
+        }
+      } catch (err) {
+        throw new Error(`Failed to insert into ContactNames: ${err.message}`);
       }
 
       // Insert into Users
-      const userRes = await connection.execute(
-        `INSERT INTO Users (UserID, PhoneContact) VALUES (:id, :phone)`,
-        [id, phone],
-      );
+      try {
+        const userRes = await connection.execute(
+          `INSERT INTO Users (UserID, PhoneContact) VALUES (:id, :phone)`,
+          [id, phone]
+        );
 
-      if (!userRes.rowsAffected || userRes.rowsAffected === 0) {
-        throw new Error("Failed to insert into Users");
+        if (!userRes.rowsAffected || userRes.rowsAffected === 0) {
+          throw new Error("No rows inserted into Users");
+        }
+      } catch (err) {
+        throw new Error(`Failed to insert into Users: ${err.message}`);
       }
 
       // Insert into Speaks
-      const speakRes = await connection.execute(
-        `INSERT INTO Speaks (UserID, LanguageName) VALUES (:id, :language)`,
-        [id, language],
-      );
+      try {
+        const speakRes = await connection.execute(
+          `INSERT INTO Speaks (UserID, LanguageName) VALUES (:id, :language)`,
+          [id, language]
+        );
 
-      if (!speakRes.rowsAffected || speakRes.rowsAffected === 0) {
-        throw new Error(`Failed to insert language ${language} into Speaks`);
+        if (!speakRes.rowsAffected || speakRes.rowsAffected === 0) {
+          throw new Error(`No rows inserted into Speaks for language ${language}`);
+        }
+      } catch (err) {
+        throw new Error(`Failed to insert language ${language} into Speaks: ${err.message}`);
       }
 
       // Commit all changes
       await connection.commit();
       return true;
+
     } catch (err) {
       // Rollback if anything fails
       await connection.rollback();
-      console.error(err.message);
-      throw err;
+      console.error("Transaction failed:", err.message);
+      throw err; // propagate to the route for frontend
     }
   });
 }
+
 
 // make sure userType is not user input
 async function insertUserType(userType, id) {
