@@ -161,6 +161,9 @@
             <button type="submit" class="btn btn-primary">Log In</button>
         </form>
     </div>
+
+
+    
     <!-- ================== EVERYTHING BELOW HIDDEN ================== -->
         <div id="adminTools" class="hidden">
 
@@ -204,6 +207,34 @@
         </div> <!-- END adminTools -->
 
 </section>
+<!-- ====================== DASHBOARD ====================== -->
+
+<header id="header" class="hidden">
+    <div class="left-panel">
+        <h1>Welcome to SkillSwap</h1>
+        <label class="switch">
+            <input type="checkbox" id="modeSwitch">
+            <span class="slider round"></span>
+        </label>
+        <!-- This is where the message will appear -->
+        <p id="dashboardMessage">You're in Learner Mode. Toggle to Teacher Mode to switch.</p>
+    </div>
+
+    <div class="right-panel">
+        <div id="dashboard">
+            <h2>Update Info</h2>
+            <input type="text" id="updateOldName" placeholder="Old Name">
+            <input type="text" id="updateNewName" placeholder="New Name">
+            <input type="number" id="updatePhone" placeholder="Phone Number">
+            <button id="updateBtn" class="btn">Update</button>
+        </div>
+    </div>
+</header>
+
+
+</section>
+
+
 
     <script src="scripts.js"></script>
 </body>

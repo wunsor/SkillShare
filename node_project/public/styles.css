@@ -204,7 +204,7 @@ textarea::placeholder {
   align-items: center;
   text-align: center;
   padding: 0 20px;
-  background: linear-gradient(135deg, #2E8B57 0%, #013220 50%, #228B22 100%);
+  background: linear-gradient(135deg, #3eb672 0%, #187d58 50%, #228B22 100%);
   background-size: 200% 200%;
   animation: gradientMove 8s ease infinite;
   color: #fff;
@@ -334,4 +334,192 @@ hr {
 #finishSignupBtn {
     display: block;      
     margin: 2rem auto; 
+}
+
+/* ----------------------------
+   Header & Layout
+---------------------------- */
+#header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 20px 40px;
+    background: linear-gradient(135deg, #45aac6ff 0%, #6a11cb 100%);
+    color: white;
+}
+
+
+.left-panel {
+    flex: 1;
+    max-width: 300px;
+}
+
+.right-panel {
+    flex: 1;
+    max-width: 500px;
+    margin-left: 20px;
+}
+
+/* ----------------------------
+   Dashboard
+---------------------------- */
+#dashboard {
+    width: 100%;
+    min-height: 100vh;
+    padding: 20px;
+    box-sizing: border-box;
+    color: #fff;
+    transition: background 0.5s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header & Mode Label */
+.dashboard-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+#modeLabel {
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+/* Dashboard Layout */
+.dashboard-content {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.dashboard-sidebar {
+    flex: 0 0 250px; 
+    background: rgba(255, 255, 255, 0.1); 
+    padding: 15px;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+/* Inputs Styling */
+#dashboard input[type="text"],
+#dashboard input[type="number"],
+.right-panel input[type="text"],
+.right-panel input[type="number"] {
+    width: 100%;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    box-sizing: border-box;
+}
+
+#dashboard input::placeholder,
+.right-panel input::placeholder {
+    color: var(--placeholder-color, #aaa);
+}
+
+/* Remove black border on focus */
+#dashboard input:focus,
+.right-panel input:focus {
+    outline: none;
+    border-color: rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* ----------------------------
+   Update Button
+---------------------------- */
+#updateBtn {
+    width: fit-content;         /* shrink to fit text + padding */
+    padding: 10px 22px;
+    margin-top: 1rem;
+    border-radius: 8px;
+    border: 1px solid currentColor;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+.teacher-mode-btn:hover {
+    color: white;
+    background-color: rgba(212, 92, 162, 0.2); /* subtle pink hover */
+}
+
+.learner-mode-btn:hover {
+    color: white;
+    background-color: rgba(69, 170, 198, 0.2); /* subtle blue hover */
+}
+
+/* ----------------------------
+   Toggle Switch
+---------------------------- */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+    margin-left: 10px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #3a66bf;
+    transition: 0.4s;
+    border-radius: 34px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: #b03480; /* placeholder, JS updates dynamically */
+}
+
+input:checked + .slider:before {
+    transform: translateX(26px);
+}
+
+.slider.round {
+    border-radius: 34px;
+}
+
+.slider.round:before {
+    border-radius: 50%;
+}
+
+/* ----------------------------
+   Right Panel Content
+---------------------------- */
+.right-panel {
+    flex: 1;
+    max-width: 500px;
+    margin-left: 20px;
+    color: white;
+}
+
+
+.right-panel p,
+.right-panel span,
+.right-panel li,
+.right-panel h3 {
+    color: inherit; /* inherit white */
 }

@@ -1,16 +1,3 @@
-/*
- * These functions below are for various webpage functionalities. 
- * Each function serves to process data on the frontend:
- *      - Before sending requests to the backend.
- *      - After receiving responses from the backend.
- * 
- * To tailor them to your specific needs,
- * adjust or expand these functions to match both your 
- *   backend endpoints 
- * and 
- *   HTML structure.
- * 
- */
 
 // This function checks the database connection and updates its status on the frontend.
 async function checkDbConnection() {
@@ -36,6 +23,7 @@ async function checkDbConnection() {
 }
 // once we get id we need it for other queries
 let id;
+let namee;
 // Dictionaries
 let teachingSkills = {};
 let learningSkills = {};
@@ -48,7 +36,7 @@ async function createUser(event) {
     const messageElement = document.getElementById("createUserMessage");
     messageElement.textContent = "";
     id = document.getElementById('id').value;
-    const name = document.getElementById('name').value;
+    namee = document.getElementById('name').value;
     const phoneNumber = document.getElementById('phone').value;
     isTeacher = document.getElementById('booleanIsTeacher').checked;
     isLearner = document.getElementById('booleanIsLearner').checked;
@@ -56,7 +44,7 @@ async function createUser(event) {
     const language = document.getElementById('language').value;
     const payload = {
             id: parseInt(id, 10),
-            name: name,
+            name: namee,
             phone: parseInt(phoneNumber, 10),
             language: language,
             booleanIsTeacher: isTeacher,
@@ -281,6 +269,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const countBtn = document.getElementById("countDemotable");
     if (countBtn) countBtn.addEventListener("click", countDemotable);
 
+    const dashboard = document.getElementById('dashboard');
+    const hero = document.querySelector('.hero');
+    const modeSwitch = document.getElementById('modeSwitch');
+    const modeLabel = document.getElementById('modeLabel');
+    const dashboardMessage = document.getElementById('dashboardMessage');
+
     // ----------------------------
     // Signup/Login toggle
     // ----------------------------
@@ -289,6 +283,67 @@ document.addEventListener('DOMContentLoaded', () => {
     const signupForm = document.getElementById("create-user");
     const loginSection = document.getElementById("loginSection");
     const mainSection = document.getElementById("mainSection");
+
+
+    const updateButton = document.getElementById('updateBtn');
+
+
+
+
+function setMode(isTeacher) {
+    const header = document.getElementById('header');
+    const modeLabel = document.getElementById('modeLabel'); // make sure this exists
+    const updateButton = document.getElementById('updateBtn');
+    const dashboardMessage = document.getElementById('dashboardMessage');
+
+    if (isTeacher) {
+        // Header gradient
+        header.style.background = 'linear-gradient(135deg, #d45ca2ff 0%, #6f1831ff 100%)';
+        
+        // Mode label text
+        if (modeLabel) modeLabel.textContent = 'Teacher Mode';
+
+        // Dashboard message under toggle
+        dashboardMessage.textContent = "You're in Teacher Mode. Toggle to Learner Mode to switch.";
+        dashboardMessage.style.color = 'white';
+        dashboardMessage.style.display = 'block'; // force visibility
+
+        // Update button color + hover class
+        updateButton.style.color = '#d45ca2';
+        updateButton.classList.remove('learner-mode-btn');
+        updateButton.classList.add('teacher-mode-btn');
+
+        // Placeholder colors for inputs
+        document.querySelectorAll('#teachSkillInput, #learnSkillInput, #updateOldName, #updateNewName, #updatePhone')
+            .forEach(el => el.style.setProperty('--placeholder-color', '#d45ca2'));
+
+    } else {
+        // Header gradient
+        header.style.background = 'linear-gradient(135deg, #45aac6ff 0%, #6a11cb 100%)';
+        
+        // Mode label text
+        if (modeLabel) modeLabel.textContent = 'Learner Mode';
+
+        // Dashboard message under toggle
+        dashboardMessage.textContent = "You're in Learner Mode. Toggle to Teacher Mode to switch.";
+        dashboardMessage.style.color = 'white';
+        dashboardMessage.style.display = 'block'; // force visibility
+
+        // Update button color + hover class
+        updateButton.style.color = '#45aac6';
+        updateButton.classList.remove('teacher-mode-btn');
+        updateButton.classList.add('learner-mode-btn');
+
+        // Placeholder colors for inputs
+        document.querySelectorAll('#teachSkillInput, #learnSkillInput, #updateOldName, #updateNewName, #updatePhone')
+            .forEach(el => el.style.setProperty('--placeholder-color', '#45aac6'));
+    }
+}
+
+    // Event Listener
+    modeSwitch.addEventListener('change', () => {
+        setMode(modeSwitch.checked);
+    });
 
     if (showSignupBtn && signupForm && loginSection && mainSection) {
         showSignupBtn.addEventListener("click", () => {
