@@ -302,18 +302,18 @@ INSERT INTO Languages (LanguageName)
 VALUES ('mandarin');
 
 -- 5 Speaks
-INSERT INTO Speaks (languageName, UserID)
-VALUES ('english', 1);
-INSERT INTO Speaks (languageName, UserID)
-VALUES ('english', 2);
-INSERT INTO Speaks (languageName, UserID)
-VALUES ('french', 2);
-INSERT INTO Speaks (languageName, UserID)
-VALUES ('spanish', 3);
-INSERT INTO Speaks (languageName, UserID)
-VALUES ('hindi', 4);
-INSERT INTO Speaks (languageName, UserID)
-VALUES ('russian', 5);
+-- INSERT INTO Speaks (languageName, UserID)
+-- VALUES ('english', 1);
+-- INSERT INTO Speaks (languageName, UserID)
+-- VALUES ('english', 2);
+-- INSERT INTO Speaks (languageName, UserID)
+-- VALUES ('french', 2);
+-- INSERT INTO Speaks (languageName, UserID)
+-- VALUES ('spanish', 3);
+-- INSERT INTO Speaks (languageName, UserID)
+-- VALUES ('hindi', 4);
+-- INSERT INTO Speaks (languageName, UserID)
+-- VALUES ('russian', 5);
 
 
 
