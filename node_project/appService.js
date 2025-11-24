@@ -125,7 +125,8 @@ async function insertUserWithContactAndLanguage(id, name, phone, language) {
       // Rollback if anything fails
       await connection.rollback();
       console.error("Transaction failed:", err.message);
-      throw err; // propagate to the route for frontend
+      return false;
+      // replace with throw err for more verbose error output;
     }
   });
 }
@@ -191,9 +192,28 @@ async function insertIsAvailable(availableTime, availableDays, timeZone, userID)
   return true;
 }
 
+// Helper to ensure a skill exists in Skills table
+async function ensureSkillExists(skillName, description = '', category = '') {
+    return await withOracleDB(async (connection) => {
+        return await connection.execute(
+            `INSERT INTO Skills (SkillName, Description, Category)
+             SELECT :skill, :desc, :cat FROM dual
+             WHERE NOT EXISTS (
+                 SELECT 1 FROM Skills WHERE SkillName = :skill
+             )`,
+            { skill: skillName, desc: description, cat: category },
+            { autoCommit: true }
+        );
+    });
+}
+
 // Helper to insert teaching skills
 async function insertTeachingSkills(userID, teachingSkills) {
     for (const [skillName, prof] of Object.entries(teachingSkills)) {
+        // Ensure skill exists first
+        await ensureSkillExists(skillName);
+
+        // Then insert into Teaches
         const result = await withOracleDB(async (connection) => {
             return await connection.execute(
                 `INSERT INTO Teaches (UserID, TeachingProficiency, SkillName)
@@ -211,6 +231,10 @@ async function insertTeachingSkills(userID, teachingSkills) {
 // Helper to insert learning skills
 async function insertLearningSkills(userID, learningSkills) {
     for (const [skillName, prof] of Object.entries(learningSkills)) {
+        // Ensure skill exists first
+        await ensureSkillExists(skillName);
+
+        // Then insert into Learns
         const result = await withOracleDB(async (connection) => {
             return await connection.execute(
                 `INSERT INTO Learns (UserID, DesiredProficiency, SkillName)
@@ -224,7 +248,6 @@ async function insertLearningSkills(userID, learningSkills) {
     }
     return true;
 }
-
 
 async function updateUserName(oldName, newName) {
   return await withOracleDB(async (connection) => {
