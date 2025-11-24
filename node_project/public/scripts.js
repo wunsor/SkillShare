@@ -155,7 +155,6 @@ async function createUser(event) {
 // Updates names in the demotable.
 async function updateName(event) {
     event.preventDefault();
-
     const oldNameValue = document.getElementById('updateOldName').value;
     const newNameValue = document.getElementById('updateNewName').value;
 
