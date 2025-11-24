@@ -197,11 +197,11 @@ async function ensureSkillExists(skillName, description = '', category = '') {
     return await withOracleDB(async (connection) => {
         return await connection.execute(
             `INSERT INTO Skills (SkillName, Description, Category)
-             SELECT :skill, :desc, :cat FROM dual
+             SELECT :skill, :skillDesc, :cat FROM dual
              WHERE NOT EXISTS (
-                 SELECT 1 FROM Skills WHERE SkillName = :skill
+                 SELECT 1 FROM Skills WHERE SkillName = :skillNameCheck
              )`,
-            { skill: skillName, desc: description, cat: category },
+            { skill: skillName, skillDesc: description, cat: category, skillNameCheck: skillName},
             { autoCommit: true }
         );
     });
@@ -239,7 +239,7 @@ async function insertLearningSkills(userID, learningSkills) {
             return await connection.execute(
                 `INSERT INTO Learns (UserID, DesiredProficiency, SkillName)
                  VALUES (:userID, :prof, :skill)`,
-                { userID: parseInt(userID), prof, skill: skillName },
+                { userID: parseInt(userID), prof, skill: skillName},
                 { autoCommit: true }
             );
         }).catch(() => false);
