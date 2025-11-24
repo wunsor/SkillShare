@@ -112,7 +112,7 @@ async function insertUserWithContactAndLanguage(id, name, phone, language) {
       // Rollback if anything fails
       await connection.rollback();
       console.error(err.message);
-      return false;
+      throw err;
     }
   });
 }
