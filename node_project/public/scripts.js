@@ -89,6 +89,7 @@ async function createUser(event) {
     }
 }
 
+// Adding time slots stuff and skills to teach and learn
     async function addUserData(event) {
         event.preventDefault();
         const messageElement = document.getElementById("addUserDataMessage");
@@ -128,6 +129,9 @@ async function createUser(event) {
             if (responseData.success) {
                 messageElement.textContent = "User Data Added! You're all set!";
                 messageElement.style.color = "green";
+                document.getElementById('header').classList.remove('hidden'); // unhide dashboard
+                document.querySelector('.hero').classList.add('hidden');      // hide hero
+                document.getElementById('mainSection').classList.add('hidden'); // hide signup section
             } else {
                 const errorMsg = responseData.internal || responseData.msg || "Unknown error";
                 messageElement.textContent = `Error: ${errorMsg}`;
