@@ -379,11 +379,6 @@ function setMode(isTeacher) {
         updateButton.classList.remove('learner-mode-btn');
         updateButton.classList.add('teacher-mode-btn');
 
-            // Delete button
-        delButton.style.color = teacherColor;
-        delButton.classList.remove('learner-mode-btn');
-        delButton.classList.add('teacher-mode-btn');
-
         // Cert button
         certButton.style.color = teacherColor;
         certButton.classList.remove('learner-mode-btn');
@@ -410,11 +405,6 @@ function setMode(isTeacher) {
         updateButton.style.color = '#45aac6';
         updateButton.classList.remove('teacher-mode-btn');
         updateButton.classList.add('learner-mode-btn');
-
-        // Delete button
-        delButton.style.color = learnerColor;
-        delButton.classList.remove('teacher-mode-btn');
-        delButton.classList.add('learner-mode-btn');
 
         // Cert button
         certButton.style.color = learnerColor;
