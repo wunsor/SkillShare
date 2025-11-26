@@ -146,6 +146,7 @@ async function createUser(event) {
                 if (welcomeElem) {
                     welcomeElem.textContent = `Welcome to SkillSwap, ${namee}!`;
                 }
+                renderSkills();
             } else {
                 const errorMsg = responseData.internal || responseData.msg || "Unknown error";
                 messageElement.textContent = `Error: ${errorMsg}`;
@@ -164,15 +165,18 @@ async function updateName(event) {
     const oldNameValue = document.getElementById('updateOldName').value;
     const newNameValue = document.getElementById('updateNewName').value;
 
-    const response = await fetch('/updateName', {
+    let payload = {
+            oldName: oldNameValue,
+            newName: newNameValue
+    };
+    console.log("JSON payload:", JSON.stringify(payload, null, 2));
+
+    const response = await fetch('/update-user-name', {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-            oldName: oldNameValue,
-            newName: newNameValue
-        })
+        body: JSON.stringify(payload)
     });
 
     const responseData = await response.json();
@@ -181,6 +185,10 @@ async function updateName(event) {
     if (responseData.success) {
         namee = newNameValue;
         messageElement.textContent = "Name updated successfully!";
+        const welcomeElem = document.getElementById("dashboardWelcome");
+        if (welcomeElem) {
+            welcomeElem.textContent = `Welcome to SkillSwap, ${namee}!`;
+        }
     } else {
         messageElement.textContent = "Error updating name!";
     }
@@ -207,30 +215,33 @@ async function countDemotable() {
 // Delete skill API call
 async function deleteSkill(skillName) {
     const payload = {
-        id: parseInt(id, 10),
-        skill: skillName
+        userID: parseInt(id, 10),
+        skillName: skillName
     };
 
-    console.log(payload);
+    try {
+        const response = await fetch("/delete-skill", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
 
-    const response = await fetch("/delete-skill", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-    });
+        if (!response.ok) {
+            const text = await response.text();
+            throw new Error(`Server responded with status ${response.status}: ${text}`);
+        }
 
-    const result = await response.json();
-
-    if (result.success) {
-        // Update local dictionary
+        // Assuming server doesn't send JSON for 204, just check success
         delete teachingSkills[skillName];
         delete learningSkills[skillName];
         renderSkills();
         alert(`Deleted skill: ${skillName}`);
-    } else {
-        alert("Error deleting skill: " + result.msg);
+
+    } catch (err) {
+        alert(`Delete failed: ${err.message}`);
     }
 }
+
 
 // Finds a person who teaches a skill
 async function findPerson() {
@@ -419,7 +430,6 @@ function setMode(isTeacher) {
     }
 }
     setMode(false);
-    renderSkills();
 
     // Event Listener
     modeSwitch.addEventListener('change', () => {
