@@ -142,6 +142,10 @@ async function createUser(event) {
                 document.getElementById('header').classList.remove('hidden'); // unhide dashboard
                 document.querySelector('.hero').classList.add('hidden');      // hide hero
                 document.getElementById('mainSection').classList.add('hidden'); // hide signup section
+                const welcomeElem = document.getElementById("dashboardWelcome");
+                if (welcomeElem) {
+                    welcomeElem.textContent = `Welcome to SkillSwap, ${namee}!`;
+                }
             } else {
                 const errorMsg = responseData.internal || responseData.msg || "Unknown error";
                 messageElement.textContent = `Error: ${errorMsg}`;
@@ -340,15 +344,6 @@ function renderSkills() {
     const signupForm = document.getElementById("create-user");
     const loginSection = document.getElementById("loginSection");
     const mainSection = document.getElementById("mainSection");
-
-
-    const updateButton = document.getElementById('updateBtn');
-
-
-const welcomeElem = document.getElementById("dashboardWelcome");
-if (welcomeElem) {
-    welcomeElem.textContent = `Welcome to SkillSwap, ${namee}!`;
-}
 
 function setMode(isTeacher) {
     const header = document.getElementById('header');
