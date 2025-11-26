@@ -327,9 +327,6 @@ function renderSkills() {
     const finishBtn = document.getElementById("finishSignupBtn");
     if (finishBtn) finishBtn.addEventListener("click", addUserData);
 
-    const updateNameForm = document.getElementById("updateName");
-    if (updateNameForm) updateNameForm.addEventListener("submit", updateName);
-
     const deleteSkillForm = document.getElementById("deleteSkill");
     if (deleteSkillForm) deleteSkillForm.addEventListener("submit", deleteSkill);
 
@@ -353,11 +350,13 @@ function renderSkills() {
     const signupForm = document.getElementById("create-user");
     const loginSection = document.getElementById("loginSection");
     const mainSection = document.getElementById("mainSection");
+    const updateButton = document.getElementById('updateBtn');
+    if (updateButton) updateButton.addEventListener("submit", updateName);
 
 function setMode(isTeacher) {
     const header = document.getElementById('header');
     const modeLabel = document.getElementById('modeLabel'); // make sure this exists
-    const updateButton = document.getElementById('updateBtn');
+    
     const certButton = document.getElementById('certificatesBtn');
     const dashboardMessage = document.getElementById('dashboardMessage');
 
