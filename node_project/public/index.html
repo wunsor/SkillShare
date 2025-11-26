@@ -227,10 +227,33 @@
             <input type="text" id="updateNewName" placeholder="New Name">
             <input type="number" id="updatePhone" placeholder="Phone Number">
             <button id="updateBtn" class="btn">Update</button>
+
+            <h2>Delete a Skill</h2>
+            <input type="text" id="deleteSkillUserID" placeholder="UserID">
+            <input type="text" id="deleteSkillName" placeholder="Skill name">
+            <button id="deleteBtn" class="btn">Delete this skill!</button>
+
+            <h2>Get Certificates</h2>
+            <input type="text" id="getCertificatesUserID" placeholder="UserID">
+            <button id="certificatesBtn" class="btn">Get Certificates!</button>
+            
+            <table id="certificatesTable" border="1">
+                <thead>
+                  <tr>
+                    <th>Certificate ID</th>
+                    <th>Title</th>
+                    <th>Issued Date</th>
+                  </tr>
+                </thead>
+              
+                <tbody>
+                  <!-- Rows will be inserted here dynamically -->
+                </tbody>
+            </table>
+              
         </div>
     </div>
 </header>
-
 
 </section>
 
