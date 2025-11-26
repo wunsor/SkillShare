@@ -27,6 +27,16 @@ let namee;
 // Dictionaries
 let teachingSkills = {};
 let learningSkills = {};
+// let teachingSkills = {
+//     "Chess": 2,
+//     "Juggling": 1,
+//     "Violin": 2
+// };
+
+// let learningSkills = {
+//     "Cooking": 1,
+//     "Running": 1
+// };
 let isTeacher;
 let isLearner;
 
@@ -132,7 +142,6 @@ async function createUser(event) {
                 document.getElementById('header').classList.remove('hidden'); // unhide dashboard
                 document.querySelector('.hero').classList.add('hidden');      // hide hero
                 document.getElementById('mainSection').classList.add('hidden'); // hide signup section
-                setMode(false);
             } else {
                 const errorMsg = responseData.internal || responseData.msg || "Unknown error";
                 messageElement.textContent = `Error: ${errorMsg}`;
@@ -166,6 +175,7 @@ async function updateName(event) {
     const messageElement = document.getElementById('updateNameResultMsg');
 
     if (responseData.success) {
+        namee = newNameValue;
         messageElement.textContent = "Name updated successfully!";
     } else {
         messageElement.textContent = "Error updating name!";
@@ -190,29 +200,31 @@ async function countDemotable() {
     }
 }
 
-// Deletes a skill for a user
-async function deleteSkill() {
-    const userID = document.getElementById('UserID').value;
-    const skillToDelete = document.getElementById('skillToDelete').value;
+// Delete skill API call
+async function deleteSkill(skillName) {
+    const payload = {
+        id: parseInt(id, 10),
+        skill: skillName
+    };
+
+    console.log(payload);
+
     const response = await fetch("/delete-skill", {
-        method: 'DELETE',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            userID: userID,
-            skillName: skillToDelete
-        })
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
     });
 
-    const responseData = await response.json();
-    const messageElement = document.getElementById('deleteResultMsg');
+    const result = await response.json();
 
-    if (responseData.success) {
-        const tupleCount = responseData.count;
-        messageElement.textContent = `Deleted`;
+    if (result.success) {
+        // Update local dictionary
+        delete teachingSkills[skillName];
+        delete learningSkills[skillName];
+        renderSkills();
+        alert(`Deleted skill: ${skillName}`);
     } else {
-        alert("Error in delete!");
+        alert("Error deleting skill: " + result.msg);
     }
 }
 
@@ -248,6 +260,46 @@ async function findPerson() {
 // so put all event listener creation stuff here pls
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Mode switch – when user toggles, refresh skill list
+document.getElementById("modeSwitch").addEventListener("change", renderSkills);
+
+// Render skills based on learner/teacher mode
+function renderSkills() {
+    const listElem = document.getElementById("displaySkillsList");
+    const msgElem = document.getElementById("noSkillsMsg");
+
+    listElem.innerHTML = "";
+
+    // Determine which set to show
+    const inTeacherMode = document.getElementById("modeSwitch").checked;
+    let dict = inTeacherMode ? teachingSkills : learningSkills;
+
+    if (!dict || Object.keys(dict).length === 0) {
+        msgElem.textContent = inTeacherMode
+            ? "You are not teaching any skills."
+            : "You are not learning any skills.";
+        return;
+    }
+
+    msgElem.textContent = "";
+
+    // Create UI tags for each skill
+    Object.keys(dict).forEach(skill => {
+        const li = document.createElement("li");
+        li.className = "skill-tag";
+        li.textContent = `${skill} (Lvl ${dict[skill]}) `;
+
+        // Delete button
+        const btn = document.createElement("button");
+        btn.textContent = "–";
+        btn.onclick = () => deleteSkill(skill, inTeacherMode);
+
+        li.appendChild(btn);
+        listElem.appendChild(li);
+    });
+}
+
+
     // ----------------------------
     // Listening
     // ----------------------------
@@ -293,15 +345,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const updateButton = document.getElementById('updateBtn');
 
 
-
+const welcomeElem = document.getElementById("dashboardWelcome");
+if (welcomeElem) {
+    welcomeElem.textContent = `Welcome to SkillSwap, ${namee}!`;
+}
 
 function setMode(isTeacher) {
     const header = document.getElementById('header');
     const modeLabel = document.getElementById('modeLabel'); // make sure this exists
     const updateButton = document.getElementById('updateBtn');
+    const delButton = document.getElementById('deleteBtn');
+    const certButton = document.getElementById('certificatesBtn');
     const dashboardMessage = document.getElementById('dashboardMessage');
 
     if (isTeacher) {
+        const teacherColor = '#d45ca2';
         // Header gradient
         header.style.background = 'linear-gradient(135deg, #d45ca2ff 0%, #6f1831ff 100%)';
         
@@ -318,11 +376,22 @@ function setMode(isTeacher) {
         updateButton.classList.remove('learner-mode-btn');
         updateButton.classList.add('teacher-mode-btn');
 
+            // Delete button
+        delButton.style.color = teacherColor;
+        delButton.classList.remove('learner-mode-btn');
+        delButton.classList.add('teacher-mode-btn');
+
+        // Cert button
+        certButton.style.color = teacherColor;
+        certButton.classList.remove('learner-mode-btn');
+        certButton.classList.add('teacher-mode-btn');
+
         // Placeholder colors for inputs
-        document.querySelectorAll('#teachSkillInput, #learnSkillInput, #updateOldName, #updateNewName, #updatePhone')
-            .forEach(el => el.style.setProperty('--placeholder-color', '#d45ca2'));
+        document.querySelectorAll('#teachSkillInput, #learnSkillInput, #updateOldName, #updateNewName, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName')
+        .forEach(el => el.style.setProperty('--placeholder-color', '#d45ca2'));
 
     } else {
+        const learnerColor = '#45aac6';
         // Header gradient
         header.style.background = 'linear-gradient(135deg, #45aac6ff 0%, #6a11cb 100%)';
         
@@ -339,11 +408,23 @@ function setMode(isTeacher) {
         updateButton.classList.remove('teacher-mode-btn');
         updateButton.classList.add('learner-mode-btn');
 
+        // Delete button
+        delButton.style.color = learnerColor;
+        delButton.classList.remove('teacher-mode-btn');
+        delButton.classList.add('learner-mode-btn');
+
+        // Cert button
+        certButton.style.color = learnerColor;
+        certButton.classList.remove('teacher-mode-btn');
+        certButton.classList.add('learner-mode-btn');
+
         // Placeholder colors for inputs
-        document.querySelectorAll('#teachSkillInput, #learnSkillInput, #updateOldName, #updateNewName, #updatePhone')
+        document.querySelectorAll('#teachSkillInput, #learnSkillInput, #updateOldName, #updateNewName, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName')
             .forEach(el => el.style.setProperty('--placeholder-color', '#45aac6'));
     }
 }
+    setMode(false);
+    renderSkills();
 
     // Event Listener
     modeSwitch.addEventListener('change', () => {

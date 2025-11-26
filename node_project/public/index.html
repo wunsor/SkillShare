@@ -10,7 +10,7 @@
 <body>
 
     <!-- ====================== HEADER ====================== -->
-    <header class="hero">
+    <header class="hero hidden">
         <h1>Welcome to SkillSwap</h1>
         <p>Connect, learn, and grow with others.</p>
         <div class="hero-buttons">
@@ -209,9 +209,9 @@
 </section>
 <!-- ====================== DASHBOARD ====================== -->
 
-<header id="header" class="hidden">
+<header id="header" class="">
     <div class="left-panel">
-        <h1>Welcome to SkillSwap</h1>
+        <h1 id="dashboardWelcome">Welcome to SkillSwap</h1>
         <label class="switch">
             <input type="checkbox" id="modeSwitch">
             <span class="slider round"></span>
@@ -225,17 +225,24 @@
             <h2>Update Info</h2>
             <input type="text" id="updateOldName" placeholder="Old Name">
             <input type="text" id="updateNewName" placeholder="New Name">
-            <input type="number" id="updatePhone" placeholder="Phone Number">
-            <button id="updateBtn" class="btn">Update</button>
+            <button id="updateBtn" class="btn learner-mode-btn">Update</button>
 
             <h2>Delete a Skill</h2>
             <input type="text" id="deleteSkillUserID" placeholder="UserID">
             <input type="text" id="deleteSkillName" placeholder="Skill name">
-            <button id="deleteBtn" class="btn">Delete this skill!</button>
+            <button id="deleteBtn" class="btn learner-mode-btn">Delete this skill!</button>
+
+                        <!-- Visible Skills for current mode -->
+            <div id="skillDisplayContainer">
+                <h3>Your Skills</h3>
+                <ul id="displaySkillsList" class="skill-list"></ul>
+                <p id="noSkillsMsg" style="color: gray;"></p>
+            </div>
+
 
             <h2>Get Certificates</h2>
-            <input type="text" id="getCertificatesUserID" placeholder="UserID">
-            <button id="certificatesBtn" class="btn">Get Certificates!</button>
+            <!-- <input type="text" id="getCertificatesUserID" placeholder="UserID"> -->
+            <button id="certificatesBtn" class="btn learner-mode-btn">Get Certificates!</button>
             
             <table id="certificatesTable" border="1">
                 <thead>

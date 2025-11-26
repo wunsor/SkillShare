@@ -433,7 +433,7 @@ hr {
 /* ----------------------------
    Update Button
 ---------------------------- */
-#updateBtn {
+#updateBtn, #deleteBtn, #certificatesBtn{
     width: fit-content;         /* shrink to fit text + padding */
     padding: 10px 22px;
     margin-top: 1rem;
@@ -441,7 +441,9 @@ hr {
     border: 1px solid currentColor;
     cursor: pointer;
     transition: all 0.3s ease;
+    color: #45aac6;
 }
+
 .teacher-mode-btn:hover {
     color: white;
     background-color: rgba(212, 92, 162, 0.2); /* subtle pink hover */
@@ -523,3 +525,33 @@ input:checked + .slider:before {
 .right-panel h3 {
     color: inherit; /* inherit white */
 }
+
+
+.skill-list {
+    list-style: none;       /* remove bullets */
+    padding: 0;
+    margin: 0;
+}
+
+.skill-list li.skill-tag {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0); /* fully transparent */
+    color: white;                        /* text color */
+    padding: 6px 10px;
+    border-radius: 8px;
+    margin: 4px;
+    font-size: 14px;
+    border: 1px solid rgba(255,255,255,0.3); /* optional: light border for visibility */
+}
+
+.skill-list li.skill-tag button {
+    background: none;
+    border: none;
+    color: red;
+    font-weight: bold;
+    cursor: pointer;
+    margin-left: 6px;
+    font-size: 16px;
+}
+
