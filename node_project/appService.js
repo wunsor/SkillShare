@@ -149,8 +149,8 @@ async function insertUserType(userType, id) {
 }
 
 async function insertIsAvailable(availableTime, availableDays, timeZone, userID) {
-  const availableDaysArr = availableDays.split("");  
-  const availableTimeArr = availableTime.split(""); 
+  const availableDaysArr = availableDays.split("");
+  const availableTimeArr = availableTime.split("");
 
   const dayMap = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -165,16 +165,16 @@ async function insertIsAvailable(availableTime, availableDays, timeZone, userID)
   if (timeZone.length !== 3) return false;
 
   for (const day of availableDaysArr) {
-    const dayStr = dayMap[parseInt(day)]; 
+    const dayStr = dayMap[parseInt(day)];
     for (const time of availableTimeArr) {
       const res = await withOracleDB(async (connection) => {
         const result = await connection.execute(
           `INSERT INTO IsAvailable (AvailableSlot, AvailableDay, Timezone, UserID)
            VALUES (:availableSlot, :availableDay, :timezone, :userID)`,
           {
-            availableSlot: parseInt(time),    
-            availableDay: dayStr,              
-            timezone: timeZone,           
+            availableSlot: parseInt(time),
+            availableDay: dayStr,
+            timezone: timeZone,
             userID: parseInt(userID)
           },
           { autoCommit: true }
@@ -421,6 +421,53 @@ async function getTeacherTeachingAll() {
     });
   }
 
+// projection query
+async function getPairingInfo(userID, wantedColumns) {
+  return await withOracleDB(async (connection) => {
+    const names = [
+      "MEETINGID",
+      "MEETINGTIME",
+      "LOCATIONNAME",
+      "PARTNERNAME",
+      "PARTNERCONTACT"
+    ].filter(name => {
+      console.log(name)
+      console.log(wantedColumns[name])
+      return wantedColumns[name] !== "1"
+    })
+
+    const result = await connection.execute(`
+        SELECT
+          pd.MeetingID,
+          pd.MeetingTime,
+          pd.LocationName,
+          u.Name AS PartnerName,
+          u.PhoneContact AS PartnerContact
+        FROM PairingDetails pd
+               JOIN HasDetails hd ON pd.MeetingID = hd.MeetingID
+               JOIN Users u ON (hd.TUserID = u.UserID OR hd.LUserID = u.UserID)
+        WHERE (hd.TUserID = :userID OR hd.LUserID = :userID) AND u.UserID != :userID
+      `,
+      [parseInt(userID)],
+      {
+        outFormat: oracledb.OBJECT // Return the result as Object
+      }
+    );
+
+    let res = result.rows
+    for (const name of names) {
+      res = result.rows.map(row => {
+        row[name] = null;
+        return row;
+      })
+    }
+
+    return res
+  }).catch(() => {
+    return [];
+  });
+}
+
 module.exports = {
   testOracleConnection,
   insertUserWithContactAndLanguage,
@@ -435,5 +482,6 @@ module.exports = {
   getCategoryWithMostUniqueSkills,
   insertLearningSkills,
   insertTeachingSkills,
-  getTeacherTeachingAll
+  getTeacherTeachingAll,
+  getPairingInfo
 };
