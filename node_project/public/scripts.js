@@ -133,7 +133,6 @@ async function createUser(event) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
-
             const responseData = await response.json();
 
             if (responseData.success) {
@@ -178,7 +177,6 @@ async function updateName(event) {
         },
         body: JSON.stringify(payload)
     });
-
     const responseData = await response.json();
     const messageElement = document.getElementById('updateNameResultMsg');
 
@@ -215,7 +213,7 @@ async function countDemotable() {
 // Delete skill API call
 async function deleteSkill(skillName) {
     const payload = {
-        userID: parseInt(id, 10),
+        id: parseInt(id, 10),
         skillName: skillName
     };
 
@@ -360,7 +358,6 @@ function setMode(isTeacher) {
     const header = document.getElementById('header');
     const modeLabel = document.getElementById('modeLabel'); // make sure this exists
     const updateButton = document.getElementById('updateBtn');
-    const delButton = document.getElementById('deleteBtn');
     const certButton = document.getElementById('certificatesBtn');
     const dashboardMessage = document.getElementById('dashboardMessage');
 
