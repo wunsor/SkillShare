@@ -1,12 +1,5 @@
 const express = require("express");
 const appService = require("./appService");
-const {
-  insertUserWithContactAndLanguage,
-  insertUserType,
-  insertIsAvailable,
-  insertTeachingSkills,
-  insertLearningSkills
-} = require("./appService");
 const router = express.Router();
 
 // ----------------------------------------------------------
@@ -27,52 +20,55 @@ router.post("/create-user", async (req, res) => {
   try {
     const { id, name, phone, language, booleanIsTeacher, booleanIsLearner } = req.body;
     // Insert user
-    const insertUserRes = await insertUserWithContactAndLanguage(id, name, phone, language);
+    const insertUserRes = await appService.insertUserWithContactAndLanguage(id, name, phone, language);
     if (!insertUserRes) return res.status(500).json({ success: false, msg: "User already exists." });
 
     // Validate user type
-    if (!booleanIsTeacher && !booleanIsLearner) return res.status(400).json({ success: false, msg: "User must be teacher or learner" });
+    if (!booleanIsTeacher && !booleanIsLearner) return res.status(400).json({
+      success: false,
+      msg: "User must be teacher or learner",
+    });
 
     // Insert user types
     if (booleanIsTeacher) {
-      const insertTeacherRes = await insertUserType("Teacher", id);
+      const insertTeacherRes = await appService.insertUserType("Teacher", id);
       if (!insertTeacherRes) return res.status(500).json({ success: false, msg: "Insert teacher failed" });
     }
 
     if (booleanIsLearner) {
-      const insertLearnerRes = await insertUserType("Learner", id);
+      const insertLearnerRes = await appService.insertUserType("Learner", id);
       if (!insertLearnerRes) return res.status(500).json({ success: false, msg: "Insert learner failed" });
     }
 
     return res.status(200).json({ success: true });
   } catch (err) {
     console.error("Error in /create-user:", err);
-    return res.status(500).json({ success: false, msg: err.message || "Unknown internal server error"});
+    return res.status(500).json({ success: false, msg: err.message || "Unknown internal server error" });
   }
 });
 
 // also a insert query
 router.post("/user-data", async (req, res) => {
-    const { id, availableDays, availableTimeSlots, timeZone, teachingSkills, learningSkills } = req.body;
+  const { id, availableDays, availableTimeSlots, timeZone, teachingSkills, learningSkills } = req.body;
 
-    try {
-        // Insert availability
-        const availInserted = await insertIsAvailable(availableTimeSlots, availableDays, timeZone, id);
-        if (!availInserted) {
-            return res.status(500).json({ success: false, msg: "Error inserting availability" });
-        }
-
-        const teachingRes = await insertTeachingSkills(id, teachingSkills);
-        if (!teachingRes) return res.status(500).json({ success: false, msg: "Error inserting teaching skills" });
-
-        const learningRes = await insertLearningSkills(id, learningSkills);
-        if (!learningRes) return res.status(500).json({ success: false, msg: "Error inserting learning skills" });
-
-        return res.status(200).json({ success: true });
-    } catch (err) {
-        console.error(err);
-        return res.status(500).json({ success: false, msg: err.message || "Unknown internal server error" });
+  try {
+    // Insert availability
+    const availInserted = await appService.insertIsAvailable(availableTimeSlots, availableDays, timeZone, id);
+    if (!availInserted) {
+      return res.status(500).json({ success: false, msg: "Error inserting availability" });
     }
+
+    const teachingRes = await appService.insertTeachingSkills(id, teachingSkills);
+    if (!teachingRes) return res.status(500).json({ success: false, msg: "Error inserting teaching skills" });
+
+    const learningRes = await appService.insertLearningSkills(id, learningSkills);
+    if (!learningRes) return res.status(500).json({ success: false, msg: "Error inserting learning skills" });
+
+    return res.status(200).json({ success: true });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ success: false, msg: err.message || "Unknown internal server error" });
+  }
 });
 
 
@@ -112,7 +108,7 @@ router.get("/view-pairing-info", async (req, res) => {
     meetingTime,
     locationName,
     partnerName,
-    partnerContact
+    partnerContact,
   } = req.query;
 
   const wantedColumns = {
@@ -120,12 +116,12 @@ router.get("/view-pairing-info", async (req, res) => {
     "MEETINGTIME": meetingTime,
     "LOCATIONNAME": locationName,
     "PARTNERNAME": partnerName,
-    "PARTNERCONTACT": partnerContact
-  }
+    "PARTNERCONTACT": partnerContact,
+  };
 
   const tableContent = await appService.getPairingInfo(userID, wantedColumns);
-  res.json({data: tableContent});
-})
+  res.json({ data: tableContent });
+});
 
 // query 6: joins
 router.get("/selected-users", async (req, res) => {
@@ -176,8 +172,8 @@ router.get("/get-category-with-most-unique-skills", async (req, res) => {
 
 // query 10: division
 router.get("/teachers-who-teach-all", async (req, res) => {
-  const tableContent = await appService.getTeacherTeachingAll()
-  res.json({ data: tableContent })
-})
+  const tableContent = await appService.getTeacherTeachingAll();
+  res.json({ data: tableContent });
+});
 
 module.exports = router;
