@@ -105,7 +105,27 @@ router.get("/certificates", async (req, res) => {
 });
 
 // query 5: projection TODO
-// router.get("")
+router.get("/view-pairing-info", async (req, res) => {
+  const {
+    userID,
+    meetingID,
+    meetingTime,
+    locationName,
+    partnerName,
+    partnerContact
+  } = req.query;
+
+  const wantedColumns = {
+    "MEETINGID": meetingID,
+    "MEETINGTIME": meetingTime,
+    "LOCATIONNAME": locationName,
+    "PARTNERNAME": partnerName,
+    "PARTNERCONTACT": partnerContact
+  }
+
+  const tableContent = await appService.getPairingInfo(userID, wantedColumns);
+  res.json({data: tableContent});
+})
 
 // query 6: joins
 router.get("/selected-users", async (req, res) => {
