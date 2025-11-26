@@ -1,8 +1,8 @@
 const express = require("express");
 const appService = require("./appService");
-const { 
-  insertUserWithContactAndLanguage, 
-  insertUserType, 
+const {
+  insertUserWithContactAndLanguage,
+  insertUserType,
   insertIsAvailable,
   insertTeachingSkills,
   insertLearningSkills
@@ -22,7 +22,7 @@ router.get("/check-db-connection", async (req, res) => {
 });
 
 // users stuff
-
+// query 1: insert
 router.post("/create-user", async (req, res) => {
   try {
     const { id, name, phone, language, booleanIsTeacher, booleanIsLearner } = req.body;
@@ -51,6 +51,7 @@ router.post("/create-user", async (req, res) => {
   }
 });
 
+// also a insert query
 router.post("/user-data", async (req, res) => {
     const { id, availableDays, availableTimeSlots, timeZone, teachingSkills, learningSkills } = req.body;
 
@@ -67,7 +68,7 @@ router.post("/user-data", async (req, res) => {
         const learningRes = await insertLearningSkills(id, learningSkills);
         if (!learningRes) return res.status(500).json({ success: false, msg: "Error inserting learning skills" });
 
-        return res.status(200).json({ success: true }); 
+        return res.status(200).json({ success: true });
     } catch (err) {
         console.error(err);
         return res.status(500).json({ success: false, msg: err.message || "Unknown internal server error" });
@@ -75,7 +76,7 @@ router.post("/user-data", async (req, res) => {
 });
 
 
-
+// query 2: update
 router.put("/update-user-name", async (req, res) => {
   const { oldName, newName } = req.body;
   const updateResult = await appService.updateUserName(oldName, newName);
@@ -86,12 +87,27 @@ router.put("/update-user-name", async (req, res) => {
   }
 });
 
+// query 3: delete
 router.delete("/delete-skill", async (req, res) => {
   const { userID, skillName } = req.body;
   await appService.deleteSkill(userID, skillName);
   res.status(204);
 });
 
+// query 4: selection
+router.get("/certificates", async (req, res) => {
+  const {
+    userID,
+  } = req.query;
+
+  const tableContent = await appService.getCertificates(userID);
+  res.json({ data: tableContent });
+});
+
+// query 5: projection TODO
+// router.get("")
+
+// query 6: joins
 router.get("/selected-users", async (req, res) => {
   const {
     availableDay,
@@ -115,21 +131,14 @@ router.get("/selected-users", async (req, res) => {
   res.json({ data: tableContent });
 });
 
-router.get("/certificates", async (req, res) => {
-  const {
-    userID,
-  } = req.query;
-
-  const tableContent = await appService.getCertificates(userID);
-  res.json({ data: tableContent });
-});
-
+// query 7: aggregation with GROUP BY
 // returns the number of users by skill
 router.get("/get-users-by-skills", async (req, res) => {
   const tableContent = await appService.groupBySkill();
   res.json({ data: tableContent });
 });
 
+// query 8: aggregation with HAVING
 router.get("/get-skills-with-higher-average-rating", async (req, res) => {
   const {
     rating,
@@ -139,9 +148,16 @@ router.get("/get-skills-with-higher-average-rating", async (req, res) => {
   res.json({ data: tableContent });
 });
 
+// query 9: nested aggregation with GROUP BY
 router.get("/get-category-with-most-unique-skills", async (req, res) => {
   const tableContent = await appService.getCategoryWithMostUniqueSkills();
   res.json({ data: tableContent });
 });
+
+// query 10: division
+router.get("/teachers-who-teach-all", async (req, res) => {
+  const tableContent = await appService.getTeacherTeachingAll()
+  res.json({ data: tableContent })
+})
 
 module.exports = router;
