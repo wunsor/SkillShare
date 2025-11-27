@@ -143,6 +143,7 @@ async function createUser(event) {
                 document.getElementById('header').classList.remove('hidden'); // unhide dashboard
                 document.querySelector('.hero').classList.add('hidden');      // hide hero
                 document.getElementById('mainSection').classList.add('hidden'); // hide signup section
+                document.getElementById('header').scrollIntoView({ behavior: "smooth", block: "start" });
                 const welcomeElem = document.getElementById("dashboardWelcome");
                 if (welcomeElem) {
                     welcomeElem.textContent = `Welcome to SkillSwap, ${namee}!`;
@@ -212,6 +213,7 @@ async function countDemotable() {
     }
 }
 
+
 // Delete skill API call
 async function deleteSkill(skillName) {
     const payload = {
@@ -240,6 +242,53 @@ async function deleteSkill(skillName) {
 
     } catch (err) {
         alert(`Delete failed: ${err.message}`);
+    }
+}
+
+async function getCerts() {
+    const table = document.getElementById('certificatesTable');
+    const tbody = table.querySelector('tbody');
+
+    // Clear any existing rows
+    tbody.innerHTML = '';
+    console.log("Fetching certs for userid: ", id);
+
+    try {
+        // Fetch certificates for current user ID
+        const response = await fetch(`/certificates?userID=${id}`, { method: 'GET' });
+        const responseData = await response.json();
+
+        if (responseData.data && responseData.data.length > 0) {
+            responseData.data.forEach(cert => {
+                const tr = document.createElement('tr');
+                
+                const tdID = document.createElement('td');
+                tdID.textContent = cert[0]; // CertificateID
+                const tdTitle = document.createElement('td');
+                tdTitle.textContent = cert[1]; // Title
+                const tdDate = document.createElement('td');
+                tdDate.textContent = new Date(cert[2]).toLocaleDateString(); // IssuedDate
+
+                tr.appendChild(tdID);
+                tr.appendChild(tdTitle);
+                tr.appendChild(tdDate);
+
+                tbody.appendChild(tr);
+            });
+            table.classList.remove('hidden'); // show table
+        } else {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.setAttribute('colspan', 3);
+            td.textContent = 'No certificates found.';
+            td.style.textAlign = 'center';
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            table.classList.remove('hidden'); // show table anyway
+        }
+    } catch (err) {
+        console.error('Error fetching certificates:', err);
+        alert('Failed to fetch certificates.');
     }
 }
 
@@ -314,6 +363,47 @@ function renderSkills() {
 document.addEventListener('DOMContentLoaded', () => {
     // Mode switch – when user toggles, refresh skill list
 document.getElementById("modeSwitch").addEventListener("change", renderSkills);
+
+document.getElementById('login-user').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const messageElem = document.getElementById("createUserMessage");
+    messageElem.textContent = "";
+
+    const loginId = parseInt(document.getElementById('loginId').value, 10);
+    if (!loginId) return;
+
+    try {
+        const response = await fetch(`/login-user?userID=${loginId}`, { method: 'GET' });
+        const data = await response.json();
+
+        if (data.success) {
+            id = data.data.id;
+            namee = data.data.name;
+            teachingSkills = data.data.teachingSkills || {};
+            learningSkills = data.data.learningSkills || {};
+            isTeacher = Object.keys(teachingSkills).length > 0;
+            isLearner = Object.keys(learningSkills).length > 0;
+
+            // Show dashboard
+            document.getElementById('header').classList.remove('hidden');
+            document.querySelector('.hero').classList.add('hidden');
+            document.getElementById('mainSection').classList.add('hidden');
+
+            document.getElementById("dashboardWelcome").textContent = `Welcome to SkillSwap, ${namee}!`;
+
+            setMode(isTeacher); // set initial dashboard colors
+            renderSkills();
+        } else {
+            messageElem.textContent = data.msg || "Login failed!";
+            messageElem.style.color = "red";
+        }
+    } catch (err) {
+        console.error('Login error:', err);
+        messageElem.textContent = `Login failed: ${err.message}`;
+        messageElem.style.color = "red";
+    }
+});
+
     // ----------------------------
     // Listening
     // ----------------------------
@@ -336,6 +426,9 @@ document.getElementById("modeSwitch").addEventListener("change", renderSkills);
 
     const countBtn = document.getElementById("countDemotable");
     if (countBtn) countBtn.addEventListener("click", countDemotable);
+
+    const certButton = document.getElementById('certificatesBtn');
+    if (certButton) certButton.addEventListener("click", getCerts);
 
     const dashboard = document.getElementById('dashboard');
     const hero = document.querySelector('.hero');
@@ -360,6 +453,23 @@ function setMode(isTeacher) {
     
     const certButton = document.getElementById('certificatesBtn');
     const dashboardMessage = document.getElementById('dashboardMessage');
+
+    const table = document.getElementById('certificatesTable');
+    if (table) {
+        if (isTeacher) {
+            table.style.backgroundColor = '#ffe6f0'; // light pink
+            table.style.color = '#6f1831';
+        } else {
+            table.style.backgroundColor = '#e6f7ff'; // light blue
+            table.style.color = '#04506c';
+        }
+        table.style.borderCollapse = 'collapse';
+        table.querySelectorAll('th, td').forEach(cell => {
+            cell.style.padding = '8px 12px';
+            cell.style.border = '1px solid #ccc';
+        });
+    }
+
 
     if (isTeacher) {
         const teacherColor = '#d45ca2';
