@@ -2,8 +2,6 @@ const oracledb = require("oracledb");
 const { withOracleDB } = require("../../db");
 
 async function deleteSkill(userID, skillName) {
-  console.log("STARTED");
-
   return await withOracleDB(async (connection) => {
     await connection.execute(
       ` DELETE

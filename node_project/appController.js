@@ -100,7 +100,7 @@ router.get("/certificates", async (req, res) => {
   res.json({ data: tableContent });
 });
 
-// query 5: projection TODO
+// query 5: projection
 router.get("/view-pairing-info", async (req, res) => {
   const {
     userID,
