@@ -13,6 +13,8 @@ const {
   insertLearningSkills,
 } = require("./queries/01_insertion/userData");
 
+const {fetchUserByID} = require("./queries/login/userData");
+
 const {
   updateUserName,
 } = require("./queries/02_update/updateUserName");
@@ -66,4 +68,5 @@ module.exports = {
   insertTeachingSkills,
   getTeacherTeachingAll,
   getPairingInfo,
+  fetchUserByID
 };

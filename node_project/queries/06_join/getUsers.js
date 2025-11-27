@@ -50,5 +50,5 @@ async function getUsers(availableDay, skillName, userType) {
 }
 
 module.exports = {
-  getUsers,
+  getUsers
 };
