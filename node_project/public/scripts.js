@@ -320,6 +320,26 @@ async function findPerson() {
         alert("Error in find!");
     }
 }
+
+//Finds skills taught
+// TODO
+async function findSkills() {}
+
+//Finds skills with higher rating
+// TODO
+
+async function findHigherSkills() {}
+
+//Gets most unique category
+// TODO
+
+async function getUniqueCategories() {}
+
+//Gets teachers who teach all skills
+// TODO
+
+async function getTeachersTeachingAll() {}
+
 // Render skills based on learner/teacher mode
 function renderSkills() {
     const listElem = document.getElementById("displaySkillsList");
@@ -430,6 +450,21 @@ document.getElementById('login-user').addEventListener('submit', async (e) => {
 
     const certButton = document.getElementById('certificatesBtn');
     if (certButton) certButton.addEventListener("click", getCerts);
+
+    const findPersonButton = document.getElementById('findUserBtn');
+    if (findPersonButton) findPeresonButton.addEventListener("click", findPerson);
+
+    const findSkillsTaughtButton = document.getElementById('findSkillsTaughtBtn');
+    if (findSkillsTaughtButton) findSkillsTaughtButton.addEventListener("click", findSkills);
+
+    const findHigherSkillsButton = document.getElementById('ratingsUserBtn');
+    if (findHigherSkillsButton) findHigherSkillsButton.addEventListener("click", findHigherSkills);
+
+    const findUniqueCategoriesButton = document.getElementById('uniqueCategoryBtn');
+    if (findUniqueCategoriesButton) findUniqueCategoriesButton.addEventListener("click", getUniqueCategories);
+
+    const getTeachersTeachingAllButton = document.getElementById('getTeachersBtn');
+    if (getTeachersTeachingAllButton) getTeachersTeachingAllButton.addEventListener("click", getTeachersTeachingAll);
 
     const dashboard = document.getElementById('dashboard');
     const hero = document.querySelector('.hero');
