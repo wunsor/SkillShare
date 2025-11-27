@@ -77,7 +77,7 @@ router.get('/login-user', async (req, res) => {
     const userID = parseInt(req.query.userID, 10);
     if (!userID) return res.status(400).json({ success: false, msg: 'UserID required' });
     try {
-        const userData = await fetchUserByID(userID);
+        const userData = await appService.fetchUserByID(userID);
         if (!userData) return res.status(404).json({ success: false, msg: 'User not found' });
         return res.json({ success: true, data: userData });
     } catch (err) {
