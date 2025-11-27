@@ -138,6 +138,8 @@ async function createUser(event) {
             if (responseData.success) {
                 messageElement.textContent = "User Data Added! You're all set!";
                 messageElement.style.color = "green";
+                // remove focus to avoid browser auto-scrolling
+                document.activeElement.blur();
                 document.getElementById('header').classList.remove('hidden'); // unhide dashboard
                 document.querySelector('.hero').classList.add('hidden');      // hide hero
                 document.getElementById('mainSection').classList.add('hidden'); // hide signup section

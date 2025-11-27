@@ -352,14 +352,14 @@ hr {
 .left-panel {
     flex: 1;
     max-width: 300px;
-    padding-top: 40px;
+    padding-top: 20px;
 }
 
 .right-panel {
     flex: 1;
     max-width: 500px;
     margin-left: 20px;
-    padding-top: 40px;
+    padding-top: 20px;
 }
 
 /* ----------------------------
