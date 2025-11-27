@@ -13,7 +13,9 @@ const {
   insertLearningSkills,
 } = require("./queries/01_insertion/userData");
 
-const {fetchUserByID} = require("./queries/login/userData");
+const {
+  fetchUserByID,
+} = require("./queries/login/userData");
 
 const {
   updateUserName,
