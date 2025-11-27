@@ -162,54 +162,10 @@
         </form>
     </div>
 
-
-    
-    <!-- ================== EVERYTHING BELOW HIDDEN ================== -->
-        <div id="adminTools" class="hidden">
-
-            <br><hr><br>
-
-            <h2>Update Name</h2>
-            <form id="updateName">
-                Old Name: <input type="text" id="updateOldName" required><br><br>
-                New Name: <input type="text" id="updateNewName" maxlength="20"><br><br>
-                <button type="submit" class="btn btn-outline">Update</button>
-            </form>
-            <div id="updateNameResultMsg"></div>
-
-            <br><hr><br>
-
-            <h2>Count Tuples</h2>
-            <button id="countDemotable" class="btn btn-outline">Count</button>
-            <div id="countResultMsg"></div>
-
-            <br><hr><br>
-
-            <h2>Delete Skill</h2>
-            <form id="deleteSkill">
-                UserID: <input type="text" id="UserID" required><br><br>
-                Skill to Delete: <input type="text" id="skillToDelete" maxlength="20"><br><br>
-                <button type="submit" class="btn btn-outline">Delete</button>
-            </form>
-            <div id="deleteResultMsg"></div>
-
-            <br><hr><br>
-
-            <h2>Find Person</h2>
-            <form id="findPerson">
-                Available Days: <input type="number" id="availablePersonDays" required><br><br>
-                Skill Name: <input type="text" id="skillNamePerson" maxlength="20"><br><br>
-                Teacher?: <input type="checkbox" id="booleanIsTeacherPerson"><br><br>
-                <button type="submit" class="btn btn-outline">Find</button>
-            </form>
-            <div id="findResultMsg"></div>
-
-        </div> <!-- END adminTools -->
-
 </section>
 <!-- ====================== DASHBOARD ====================== -->
 
-<header id="header" class="hidden">
+<section id="header" class="hidden">
     <div class="left-panel">
         <h1 id="dashboardWelcome">Welcome to SkillSwap</h1>
         <label class="switch">
@@ -226,13 +182,8 @@
             <input type="text" id="updateOldName" placeholder="Old Name">
             <input type="text" id="updateNewName" placeholder="New Name">
             <button id="updateBtn" class="btn learner-mode-btn">Update</button>
+            <p id="updateNameResultMsg" style="margin-top: 10px; color: lightgreen;"></p>
 
-            <!-- <h2>Delete a Skill</h2>
-            <input type="text" id="deleteSkillUserID" placeholder="UserID">
-            <input type="text" id="deleteSkillName" placeholder="Skill name">
-            <button id="deleteBtn" class="btn learner-mode-btn">Delete this skill!</button> -->
-
-                        <!-- Visible Skills for current mode -->
             <div id="skillDisplayContainer">
                 <h3>Your Skills</h3>
                 <ul id="displaySkillsList" class="skill-list"></ul>
@@ -260,11 +211,11 @@
               
         </div>
     </div>
-</header>
+</section>
 
 <!-- ====================== FIND SECTION ====================== -->
 
-<header id="findSection" class = "hidden">
+<section id="findSection" class = "hidden">
     <div class="left-panel">
         <h2>Find Person</h2>
         <input type="text" id="findSkillName" placeholder="Skill Name">
@@ -290,7 +241,7 @@
         </table>
 
         <h2>Find Number of Skills Taught</h2>
-        <button id="findUserBtn" class="btn">Find Skills Taught</button>
+        <button id="findUserBtnn" class="btn">Find Skills Taught</button>
         
         <table id="findSkillsTaughtTable" border="1">
             <thead>
@@ -354,10 +305,7 @@
                 </tbody>
             </table>
         </div>
-    </div>
-</header>
-
-</section>
+    </section>
 
 
 

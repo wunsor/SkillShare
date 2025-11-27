@@ -305,7 +305,7 @@ function renderSkills() {
         // Delete button
         const btn = document.createElement("button");
         btn.textContent = "–";
-        btn.onclick = () => deleteSkill(skill, inTeacherMode);
+        btn.onclick = () => deleteSkill(skill);
 
         li.appendChild(btn);
         listElem.appendChild(li);
@@ -351,7 +351,7 @@ function renderSkills() {
     const loginSection = document.getElementById("loginSection");
     const mainSection = document.getElementById("mainSection");
     const updateButton = document.getElementById('updateBtn');
-    if (updateButton) updateButton.addEventListener("submit", updateName);
+    if (updateButton) updateButton.addEventListener("click", updateName);
 
 function setMode(isTeacher) {
     const header = document.getElementById('header');
