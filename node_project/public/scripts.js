@@ -145,7 +145,7 @@ async function createUser(event) {
                 if (welcomeElem) {
                     welcomeElem.textContent = `Welcome to SkillSwap, ${namee}!`;
                 }
-                renderSkills();
+                setTimeout(() => renderSkills(), 0);
             } else {
                 const errorMsg = responseData.internal || responseData.msg || "Unknown error";
                 messageElement.textContent = `Error: ${errorMsg}`;

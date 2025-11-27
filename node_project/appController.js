@@ -86,9 +86,14 @@ router.put("/update-user-name", async (req, res) => {
 // query 3: delete
 router.delete("/delete-skill", async (req, res) => {
   const { id, skillName } = req.body;
-  await appService.deleteSkill(id, skillName);
-  res.status(204);
+  const out = await appService.deleteSkill(id, skillName);
+  if (out) {
+    res.json({ success: true });
+  } else {
+    res.status(500).json({ success: false });
+  }
 });
+
 
 // query 4: selection
 router.get("/certificates", async (req, res) => {
