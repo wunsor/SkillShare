@@ -1,16 +1,3 @@
-/*
- * These functions below are for various webpage functionalities. 
- * Each function serves to process data on the frontend:
- *      - Before sending requests to the backend.
- *      - After receiving responses from the backend.
- * 
- * To tailor them to your specific needs,
- * adjust or expand these functions to match both your 
- *   backend endpoints 
- * and 
- *   HTML structure.
- * 
- */
 
 // This function checks the database connection and updates its status on the frontend.
 async function checkDbConnection() {
@@ -36,9 +23,20 @@ async function checkDbConnection() {
 }
 // once we get id we need it for other queries
 let id;
+let namee;
 // Dictionaries
 let teachingSkills = {};
 let learningSkills = {};
+// let teachingSkills = {
+//     "Chess": 2,
+//     "Juggling": 1,
+//     "Violin": 2
+// };
+
+// let learningSkills = {
+//     "Cooking": 1,
+//     "Running": 1
+// };
 let isTeacher;
 let isLearner;
 
@@ -48,16 +46,16 @@ async function createUser(event) {
     const messageElement = document.getElementById("createUserMessage");
     messageElement.textContent = "";
     id = document.getElementById('id').value;
-    const name = document.getElementById('name').value;
+    namee = document.getElementById('name').value;
     const phoneNumber = document.getElementById('phone').value;
     isTeacher = document.getElementById('booleanIsTeacher').checked;
     isLearner = document.getElementById('booleanIsLearner').checked;
 
     const language = document.getElementById('language').value;
     const payload = {
-            id: id,
-            name: name,
-            phone: phoneNumber,
+            id: parseInt(id, 10),
+            name: namee,
+            phone: parseInt(phoneNumber, 10),
             language: language,
             booleanIsTeacher: isTeacher,
             booleanIsLearner: isLearner,
@@ -78,7 +76,7 @@ async function createUser(event) {
     if (responseData.success) {
         messageElement.textContent = "User Created! Let's Learn a bit more about you!";
         messageElement.style.color = "green";
-        document.getElementById("create-user").classList.add("hidden");
+        document.getElementById("signupSection").classList.add("hidden");
         const stage2 = document.getElementById("signupStage2");
         stage2.classList.remove("hidden");
         // Conditional rendering based on stage 1 checkboxes
@@ -101,9 +99,10 @@ async function createUser(event) {
     }
 }
 
+// Adding time slots stuff and skills to teach and learn
     async function addUserData(event) {
         event.preventDefault();
-        const messageElement = document.getElementById("createUserMessage");
+        const messageElement = document.getElementById("addUserDataMessage");
         messageElement.textContent = "";
 
         // Concatenate selected days
@@ -119,7 +118,7 @@ async function createUser(event) {
         const timeZone = document.getElementById('timeZone').value;
 
         const payload = {
-            id: id,
+            id: parseInt(id, 10),
             availableDays: selectedDays,
             availableTimeSlots: selectedTimes,
             timeZone: timeZone,
@@ -134,12 +133,21 @@ async function createUser(event) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
-
             const responseData = await response.json();
 
             if (responseData.success) {
                 messageElement.textContent = "User Data Added! You're all set!";
                 messageElement.style.color = "green";
+                // remove focus to avoid browser auto-scrolling
+                document.activeElement.blur();
+                document.getElementById('header').classList.remove('hidden'); // unhide dashboard
+                document.querySelector('.hero').classList.add('hidden');      // hide hero
+                document.getElementById('mainSection').classList.add('hidden'); // hide signup section
+                const welcomeElem = document.getElementById("dashboardWelcome");
+                if (welcomeElem) {
+                    welcomeElem.textContent = `Welcome to SkillSwap, ${namee}!`;
+                }
+                setTimeout(() => renderSkills(), 0);
             } else {
                 const errorMsg = responseData.internal || responseData.msg || "Unknown error";
                 messageElement.textContent = `Error: ${errorMsg}`;
@@ -155,26 +163,32 @@ async function createUser(event) {
 // Updates names in the demotable.
 async function updateName(event) {
     event.preventDefault();
-
     const oldNameValue = document.getElementById('updateOldName').value;
     const newNameValue = document.getElementById('updateNewName').value;
 
-    const response = await fetch('/updateName', {
+    let payload = {
+            oldName: oldNameValue,
+            newName: newNameValue
+    };
+    console.log("JSON payload:", JSON.stringify(payload, null, 2));
+
+    const response = await fetch('/update-user-name', {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-            oldName: oldNameValue,
-            newName: newNameValue
-        })
+        body: JSON.stringify(payload)
     });
-
     const responseData = await response.json();
     const messageElement = document.getElementById('updateNameResultMsg');
 
     if (responseData.success) {
+        namee = newNameValue;
         messageElement.textContent = "Name updated successfully!";
+        const welcomeElem = document.getElementById("dashboardWelcome");
+        if (welcomeElem) {
+            welcomeElem.textContent = `Welcome to SkillSwap, ${namee}!`;
+        }
     } else {
         messageElement.textContent = "Error updating name!";
     }
@@ -198,31 +212,37 @@ async function countDemotable() {
     }
 }
 
-// Deletes a skill for a user
-async function deleteSkill() {
-    const userID = document.getElementById('UserID').value;
-    const skillToDelete = document.getElementById('skillToDelete').value;
-    const response = await fetch("/delete-skill", {
-        method: 'DELETE',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            userID: userID,
-            skillName: skillToDelete
-        })
-    });
+// Delete skill API call
+async function deleteSkill(skillName) {
+    const payload = {
+        id: parseInt(id, 10),
+        skillName: skillName
+    };
 
-    const responseData = await response.json();
-    const messageElement = document.getElementById('deleteResultMsg');
+    console.log("JSON payload:", JSON.stringify(payload, null, 2));
+    try {
+        const response = await fetch("/delete-skill", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
 
-    if (responseData.success) {
-        const tupleCount = responseData.count;
-        messageElement.textContent = `Deleted`;
-    } else {
-        alert("Error in delete!");
+        if (!response.ok) {
+            const text = await response.text();
+            throw new Error(`Server responded with status ${response.status}: ${text}`);
+        }
+
+        // Assuming server doesn't send JSON for 204, just check success
+        delete teachingSkills[skillName];
+        delete learningSkills[skillName];
+        renderSkills();
+        alert(`Deleted skill: ${skillName}`);
+
+    } catch (err) {
+        alert(`Delete failed: ${err.message}`);
     }
 }
+
 
 // Finds a person who teaches a skill
 async function findPerson() {
@@ -251,11 +271,49 @@ async function findPerson() {
         alert("Error in find!");
     }
 }
+// Render skills based on learner/teacher mode
+function renderSkills() {
+    const listElem = document.getElementById("displaySkillsList");
+    const msgElem = document.getElementById("noSkillsMsg");
+
+    listElem.innerHTML = "";
+
+    // Determine which set to show
+    const inTeacherMode = document.getElementById("modeSwitch").checked;
+    let dict = inTeacherMode ? teachingSkills : learningSkills;
+
+    if (!dict || Object.keys(dict).length === 0) {
+        msgElem.textContent = inTeacherMode
+            ? "You are not teaching any skills."
+            : "You are not learning any skills.";
+        return;
+    }
+
+    msgElem.textContent = "";
+
+    // Create UI tags for each skill
+    Object.keys(dict).forEach(skill => {
+        const li = document.createElement("li");
+        li.className = "skill-tag";
+        li.textContent = `${skill} (Lvl ${dict[skill]}) `;
+
+        // Delete button
+        const btn = document.createElement("button");
+        btn.textContent = "–";
+        btn.onclick = () => deleteSkill(skill);
+
+        li.appendChild(btn);
+        listElem.appendChild(li);
+    });
+}
+
 
 // This is needed coz when its hidden and you try to load then it always gives null afterwards
 // so put all event listener creation stuff here pls
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Mode switch – when user toggles, refresh skill list
+document.getElementById("modeSwitch").addEventListener("change", renderSkills);
     // ----------------------------
     // Listening
     // ----------------------------
@@ -270,9 +328,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const finishBtn = document.getElementById("finishSignupBtn");
     if (finishBtn) finishBtn.addEventListener("click", addUserData);
 
-    const updateNameForm = document.getElementById("updateName");
-    if (updateNameForm) updateNameForm.addEventListener("submit", updateName);
-
     const deleteSkillForm = document.getElementById("deleteSkill");
     if (deleteSkillForm) deleteSkillForm.addEventListener("submit", deleteSkill);
 
@@ -282,6 +337,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const countBtn = document.getElementById("countDemotable");
     if (countBtn) countBtn.addEventListener("click", countDemotable);
 
+    const dashboard = document.getElementById('dashboard');
+    const hero = document.querySelector('.hero');
+    const modeSwitch = document.getElementById('modeSwitch');
+    const modeLabel = document.getElementById('modeLabel');
+    const dashboardMessage = document.getElementById('dashboardMessage');
+
     // ----------------------------
     // Signup/Login toggle
     // ----------------------------
@@ -290,6 +351,78 @@ document.addEventListener('DOMContentLoaded', () => {
     const signupForm = document.getElementById("create-user");
     const loginSection = document.getElementById("loginSection");
     const mainSection = document.getElementById("mainSection");
+    const updateButton = document.getElementById('updateBtn');
+    if (updateButton) updateButton.addEventListener("click", updateName);
+
+function setMode(isTeacher) {
+    const header = document.getElementById('header');
+    const modeLabel = document.getElementById('modeLabel'); // make sure this exists
+    
+    const certButton = document.getElementById('certificatesBtn');
+    const dashboardMessage = document.getElementById('dashboardMessage');
+
+    if (isTeacher) {
+        const teacherColor = '#d45ca2';
+        // Header gradient
+        header.style.background = 'linear-gradient(135deg, #d45ca2ff 0%, #6f1831ff 100%)';
+        
+        // Mode label text
+        if (modeLabel) modeLabel.textContent = 'Teacher Mode';
+
+        // Dashboard message under toggle
+        dashboardMessage.textContent = "You're in Teacher Mode. Toggle to Learner Mode to switch.";
+        dashboardMessage.style.color = 'white';
+        dashboardMessage.style.display = 'block'; // force visibility
+
+        // Update button color + hover class
+        updateButton.style.color = '#d45ca2';
+        updateButton.classList.remove('learner-mode-btn');
+        updateButton.classList.add('teacher-mode-btn');
+
+        // Cert button
+        certButton.style.color = teacherColor;
+        certButton.classList.remove('learner-mode-btn');
+        certButton.classList.add('teacher-mode-btn');
+
+        // Placeholder colors for inputs
+        document.querySelectorAll('#teachSkillInput, #learnSkillInput, #updateOldName, #updateNewName, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName')
+        .forEach(el => el.style.setProperty('--placeholder-color', '#d45ca2'));
+
+    } else {
+        const learnerColor = '#45aac6';
+        // Header gradient
+        header.style.background = 'linear-gradient(135deg, #45aac6ff 0%, #6a11cb 100%)';
+        
+        // Mode label text
+        if (modeLabel) modeLabel.textContent = 'Learner Mode';
+
+        // Dashboard message under toggle
+        dashboardMessage.textContent = "You're in Learner Mode. Toggle to Teacher Mode to switch.";
+        dashboardMessage.style.color = 'white';
+        dashboardMessage.style.display = 'block'; // force visibility
+
+        // Update button color + hover class
+        updateButton.style.color = '#45aac6';
+        updateButton.classList.remove('teacher-mode-btn');
+        updateButton.classList.add('learner-mode-btn');
+
+        // Cert button
+        certButton.style.color = learnerColor;
+        certButton.classList.remove('teacher-mode-btn');
+        certButton.classList.add('learner-mode-btn');
+
+        // Placeholder colors for inputs
+        document.querySelectorAll('#teachSkillInput, #learnSkillInput, #updateOldName, #updateNewName, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName')
+            .forEach(el => el.style.setProperty('--placeholder-color', '#45aac6'));
+    }
+}
+    setMode(false);
+    renderSkills(); 
+
+    // Event Listener
+    modeSwitch.addEventListener('change', () => {
+        setMode(modeSwitch.checked);
+    });
 
     if (showSignupBtn && signupForm && loginSection && mainSection) {
         showSignupBtn.addEventListener("click", () => {

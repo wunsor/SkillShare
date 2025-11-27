@@ -23,7 +23,7 @@ DROP TABLE ContactNames;
 CREATE TABLE ContactNames
 (
   PhoneContact integer PRIMARY KEY,
-  Name         varchar(255)
+  Name         varchar(30)
 );
 
 
@@ -274,16 +274,16 @@ VALUES (6045555555, 'Eliza');
 
 
 -- 5 Users
-INSERT INTO Users (UserID, PhoneContact)
-VALUES (1, 6041111111);
-INSERT INTO Users (UserID, PhoneContact)
-VALUES (2, 6042222222);
-INSERT INTO Users (UserID, PhoneContact)
-VALUES (3, 6043333333);
-INSERT INTO Users (UserID, PhoneContact)
-VALUES (4, 6044444444);
-INSERT INTO Users (UserID, PhoneContact)
-VALUES (5, 6045555555);
+INSERT INTO Users (UserID, Name, PhoneContact)
+VALUES (1, 'Jack', 6041111111);
+INSERT INTO Users (UserID, Name, PhoneContact)
+VALUES (2, 'Rob', 6042222222);
+INSERT INTO Users (UserID, Name, PhoneContact)
+VALUES (3, 'Alisa', 6043333333);
+INSERT INTO Users (UserID, Name, PhoneContact)
+VALUES (4,'Becky', 6044444444);
+INSERT INTO Users (UserID, Name, PhoneContact)
+VALUES (5, 'Stacy', 6045555555);
 
 -- 5 Languages
 INSERT INTO Languages (LanguageName) 
@@ -302,18 +302,18 @@ INSERT INTO Languages (LanguageName)
 VALUES ('mandarin');
 
 -- 5 Speaks
-INSERT INTO Speaks (languageName, UserID)
-VALUES ('english', 1);
-INSERT INTO Speaks (languageName, UserID)
-VALUES ('english', 2);
-INSERT INTO Speaks (languageName, UserID)
-VALUES ('french', 2);
-INSERT INTO Speaks (languageName, UserID)
-VALUES ('spanish', 3);
-INSERT INTO Speaks (languageName, UserID)
-VALUES ('hindi', 4);
-INSERT INTO Speaks (languageName, UserID)
-VALUES ('russian', 5);
+-- INSERT INTO Speaks (languageName, UserID)
+-- VALUES ('english', 1);
+-- INSERT INTO Speaks (languageName, UserID)
+-- VALUES ('english', 2);
+-- INSERT INTO Speaks (languageName, UserID)
+-- VALUES ('french', 2);
+-- INSERT INTO Speaks (languageName, UserID)
+-- VALUES ('spanish', 3);
+-- INSERT INTO Speaks (languageName, UserID)
+-- VALUES ('hindi', 4);
+-- INSERT INTO Speaks (languageName, UserID)
+-- VALUES ('russian', 5);
 
 
 
