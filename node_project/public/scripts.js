@@ -461,7 +461,46 @@ async function getUniqueCategories() {
 //Gets teachers who teach all skills
 // TODO
 
-async function getTeachersTeachingAll() {}
+async function getTeachersTeachingAll() {
+    const table = document.getElementById('getTeachersTable');
+    const tbody = table.querySelector('tbody');
+
+    // Clear any existing rows
+    tbody.innerHTML = '';
+    console.log("Fetching teachers teaching all table: ");
+
+    try {
+        // Fetch categories
+        const response = await fetch(`/teachers-who-teach-all`, { method: 'GET' });
+        const responseData = await response.json();
+
+        if (responseData.data && responseData.data.length > 0) {
+            responseData.data.forEach(cert => {
+                const tr = document.createElement('tr');
+                
+                const tdName = document.createElement('td');
+                tdName.textContent = cert[0]; // teacher's names
+
+                tr.appendChild(tdName);
+
+                tbody.appendChild(tr);
+            });
+            table.classList.remove('hidden'); // show table
+        } else {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.setAttribute('colspan', 3);
+            td.textContent = 'No teachers found.';
+            td.style.textAlign = 'center';
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            table.classList.remove('hidden'); // show table anyway
+        }
+    } catch (err) {
+        console.error('Error fetching teachers teaching all:', err);
+        alert('Failed to fetch teachers teaching all.');
+    }
+}
 
 // Render skills based on learner/teacher mode
 function renderSkills() {
