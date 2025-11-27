@@ -322,8 +322,49 @@ async function findPerson() {
 }
 
 //Finds skills taught
-// TODO
-async function findSkills() {}
+async function findSkills() {
+    const table = document.getElementById('findSkillsTaughtTable');
+    const tbody = table.querySelector('tbody');
+
+    // Clear any existing rows
+    tbody.innerHTML = '';
+    console.log("Fetching skills count table: ");
+
+    try {
+        // Fetch skills taught
+        const response = await fetch(`/get-users-by-skills`, { method: 'GET' });
+        const responseData = await response.json();
+
+        if (responseData.data && responseData.data.length > 0) {
+            responseData.data.forEach(cert => {
+                const tr = document.createElement('tr');
+                
+                const tdName = document.createElement('td');
+                tdName.textContent = cert[0]; // Skill Name
+                const tdNumber = document.createElement('td');
+                tdNumber.textContent = cert[1]; // Number of People Teaching
+
+                tr.appendChild(tdName);
+                tr.appendChild(tdNumber);
+
+                tbody.appendChild(tr);
+            });
+            table.classList.remove('hidden'); // show table
+        } else {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.setAttribute('colspan', 3);
+            td.textContent = 'No skill counts found.';
+            td.style.textAlign = 'center';
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            table.classList.remove('hidden'); // show table anyway
+        }
+    } catch (err) {
+        console.error('Error fetching skill counts:', err);
+        alert('Failed to fetch skill counts.');
+    }
+}
 
 //Finds skills with higher rating
 // TODO
@@ -452,7 +493,7 @@ document.getElementById('login-user').addEventListener('submit', async (e) => {
     if (certButton) certButton.addEventListener("click", getCerts);
 
     const findPersonButton = document.getElementById('findUserBtn');
-    if (findPersonButton) findPeresonButton.addEventListener("click", findPerson);
+    if (findPersonButton) findPersonButton.addEventListener("click", findPerson);
 
     const findSkillsTaughtButton = document.getElementById('findSkillsTaughtBtn');
     if (findSkillsTaughtButton) findSkillsTaughtButton.addEventListener("click", findSkills);
