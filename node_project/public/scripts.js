@@ -138,6 +138,8 @@ async function createUser(event) {
             if (responseData.success) {
                 messageElement.textContent = "User Data Added! You're all set!";
                 messageElement.style.color = "green";
+                // remove focus to avoid browser auto-scrolling
+                document.activeElement.blur();
                 document.getElementById('header').classList.remove('hidden'); // unhide dashboard
                 document.querySelector('.hero').classList.add('hidden');      // hide hero
                 document.getElementById('mainSection').classList.add('hidden'); // hide signup section
@@ -145,7 +147,7 @@ async function createUser(event) {
                 if (welcomeElem) {
                     welcomeElem.textContent = `Welcome to SkillSwap, ${namee}!`;
                 }
-                renderSkills();
+                setTimeout(() => renderSkills(), 0);
             } else {
                 const errorMsg = responseData.internal || responseData.msg || "Unknown error";
                 messageElement.textContent = `Error: ${errorMsg}`;
@@ -217,6 +219,7 @@ async function deleteSkill(skillName) {
         skillName: skillName
     };
 
+    console.log("JSON payload:", JSON.stringify(payload, null, 2));
     try {
         const response = await fetch("/delete-skill", {
             method: "DELETE",
@@ -268,14 +271,6 @@ async function findPerson() {
         alert("Error in find!");
     }
 }
-
-// This is needed coz when its hidden and you try to load then it always gives null afterwards
-// so put all event listener creation stuff here pls
-
-document.addEventListener('DOMContentLoaded', () => {
-    // Mode switch – when user toggles, refresh skill list
-document.getElementById("modeSwitch").addEventListener("change", renderSkills);
-
 // Render skills based on learner/teacher mode
 function renderSkills() {
     const listElem = document.getElementById("displaySkillsList");
@@ -305,7 +300,7 @@ function renderSkills() {
         // Delete button
         const btn = document.createElement("button");
         btn.textContent = "–";
-        btn.onclick = () => deleteSkill(skill, inTeacherMode);
+        btn.onclick = () => deleteSkill(skill);
 
         li.appendChild(btn);
         listElem.appendChild(li);
@@ -313,6 +308,12 @@ function renderSkills() {
 }
 
 
+// This is needed coz when its hidden and you try to load then it always gives null afterwards
+// so put all event listener creation stuff here pls
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Mode switch – when user toggles, refresh skill list
+document.getElementById("modeSwitch").addEventListener("change", renderSkills);
     // ----------------------------
     // Listening
     // ----------------------------
@@ -351,7 +352,7 @@ function renderSkills() {
     const loginSection = document.getElementById("loginSection");
     const mainSection = document.getElementById("mainSection");
     const updateButton = document.getElementById('updateBtn');
-    if (updateButton) updateButton.addEventListener("submit", updateName);
+    if (updateButton) updateButton.addEventListener("click", updateName);
 
 function setMode(isTeacher) {
     const header = document.getElementById('header');
@@ -416,6 +417,7 @@ function setMode(isTeacher) {
     }
 }
     setMode(false);
+    renderSkills(); 
 
     // Event Listener
     modeSwitch.addEventListener('change', () => {
