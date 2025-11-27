@@ -105,7 +105,7 @@ router.get("/certificates", async (req, res) => {
   res.json({ data: tableContent });
 });
 
-// query 5: projection TODO
+// query 5: projection
 router.get("/view-pairing-info", async (req, res) => {
   const {
     userID,
@@ -137,7 +137,7 @@ router.get("/selected-users", async (req, res) => {
   } = req.query;
 
   let userType;
-  if (booleanIsTeacher === true) {
+  if (booleanIsTeacher === "true") {
     userType = "Teacher";
   } else {
     userType = "Learner";

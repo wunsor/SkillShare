@@ -11,8 +11,6 @@ async function getPairingInfo(userID, wantedColumns) {
       "PARTNERNAME",
       "PARTNERCONTACT",
     ].filter(name => {
-      console.log(name);
-      console.log(wantedColumns[name]);
       return wantedColumns[name] !== "1";
     });
 
