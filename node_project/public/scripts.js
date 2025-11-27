@@ -367,7 +367,7 @@ async function findSkills() {
 }
 
 //Finds skills with higher rating
-// TODO
+// TODO: figure out bug
 
 async function findHigherSkills() {
     const table = document.getElementById('findRatingsTable');
@@ -378,7 +378,7 @@ async function findHigherSkills() {
     console.log("Fetching ratings table: ");
 
     try {
-        // Fetch skills taught
+        // Fetch average ratings
         const rating = document.getElementById("findRating").value;
         const response = await fetch(`/get-skills-with-higher-average-rating?rating=${rating}`, { method: 'GET' });
         const responseData = await response.json();
@@ -415,9 +415,48 @@ async function findHigherSkills() {
 }
 
 //Gets most unique category
-// TODO
+// TODO: fix bug why it not display?
 
-async function getUniqueCategories() {}
+async function getUniqueCategories() {
+    const table = document.getElementById('uniqueCategoryTable');
+    const tbody = table.querySelector('tbody');
+
+    // Clear any existing rows
+    tbody.innerHTML = '';
+    console.log("Fetching unique categories table: ");
+
+    try {
+        // Fetch categories
+        const response = await fetch(`/get-category-with-most-unique-skills`, { method: 'GET' });
+        const responseData = await response.json();
+
+        if (responseData.data && responseData.data.length > 0) {
+            responseData.data.forEach(cert => {
+                const tr = document.createElement('tr');
+                
+                const tdName = document.createElement('td');
+                tdName.textContent = cert[0]; // Category Name
+
+                tr.appendChild(tdName);
+
+                tbody.appendChild(tr);
+            });
+            table.classList.remove('hidden'); // show table
+        } else {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.setAttribute('colspan', 3);
+            td.textContent = 'No category found.';
+            td.style.textAlign = 'center';
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            table.classList.remove('hidden'); // show table anyway
+        }
+    } catch (err) {
+        console.error('Error fetching unique category:', err);
+        alert('Failed to fetch unique category.');
+    }
+}
 
 //Gets teachers who teach all skills
 // TODO
