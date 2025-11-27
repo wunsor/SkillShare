@@ -295,29 +295,53 @@ async function getCerts() {
 
 // Finds a person who teaches a skill
 async function findPerson() {
-    const availableDay = document.getElementById('availablePersonDays').value;
-    const skillName = document.getElementById('skillNamePerson').value;
-    const isTeacher = document.getElementById('booleanIsTeacherPerson').value;
-    const response = await fetch("/selected-users", {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            availableDay: availableDay,
-            skillName: skillName,
-            booleanIsTeacher: isTeacher
-        })
-    });
+    const table = document.getElementById('findUsersTable');
+    const tbody = table.querySelector('tbody');
 
-    const responseData = await response.json();
-    const messageElement = document.getElementById('deleteResultMsg');
+    // Clear any existing rows
+    tbody.innerHTML = '';
+    console.log("Fetching specific users: ");
 
-    if (responseData.success) {
-        const tupleCount = responseData.count;
-        messageElement.textContent = `Found`;
-    } else {
-        alert("Error in find!");
+    try {
+        // Fetch skills taught
+        const availableDay = document.getElementById('availablePersonDays').value;
+        const skillName = document.getElementById('skillNamePerson').value;
+        const isTeacher = document.getElementById('booleanIsTeacherPerson').value;
+
+        if (isTeacher) {
+            isTeacher = "Teacher"
+        } else {
+            isTeacher = "Learner"
+        }
+
+        const response = await fetch(`/selected-users?availableDay=${availableDay}&skillName=${skillName}&userType=${isTeacher}`, { method: 'GET' });
+        const responseData = await response.json();
+
+        if (responseData.data && responseData.data.length > 0) {
+            responseData.data.forEach(cert => {
+                const tr = document.createElement('tr');
+                
+                const tdName = document.createElement('td');
+                tdName.textContent = cert[0]; // Teacher Name
+
+                tr.appendChild(tdName);
+
+                tbody.appendChild(tr);
+            });
+            table.classList.remove('hidden'); // show table
+        } else {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.setAttribute('colspan', 3);
+            td.textContent = 'No teachers found.';
+            td.style.textAlign = 'center';
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            table.classList.remove('hidden'); // show table anyway
+        }
+    } catch (err) {
+        console.error('Error fetching teacheres:', err);
+        alert('Failed to fetch teachers.');
     }
 }
 
