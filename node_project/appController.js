@@ -87,7 +87,7 @@ router.put("/update-user-name", async (req, res) => {
 router.delete("/delete-skill", async (req, res) => {
   const { id, skillName } = req.body;
   await appService.deleteSkill(id, skillName);
-  res.status(204);
+  res.status(204).send();
 });
 
 // query 4: selection
@@ -132,7 +132,7 @@ router.get("/selected-users", async (req, res) => {
   } = req.query;
 
   let userType;
-  if (booleanIsTeacher === true) {
+  if (booleanIsTeacher === "true") {
     userType = "Teacher";
   } else {
     userType = "Learner";

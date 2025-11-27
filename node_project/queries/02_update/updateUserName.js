@@ -5,7 +5,7 @@ async function updateUserName(oldName, newName) {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
       ` UPDATE ContactNames
-        SET name= :newName
+        SET name = :newName
         where name = :oldName`,
       [newName, oldName],
       { autoCommit: true },

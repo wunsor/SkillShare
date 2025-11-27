@@ -15,11 +15,15 @@ async function getUsers(availableDay, skillName, userType) {
            AND u.UserID = a.UserID
            AND u.UserID = ut.UserID
            AND ut.UserID = t.UserID
-           AND a.availableDate = :availableDate
+           AND a.availableDay = :availableDay
            AND t.SkillName = :skillName
         `,
-        [parseInt(availableDay), skillName],
+        [availableDay, skillName],
+        {
+          outFormat: oracledb.OBJECT, // Return the result as Object
+        },
       );
+
       return result.rows;
     }).catch(() => {
       return [];
@@ -27,7 +31,7 @@ async function getUsers(availableDay, skillName, userType) {
   } else {
     return await withOracleDB(async (connection) => {
       const result = await connection.execute(
-        `SELECT cn.Name
+        `SELECT DISTINCT cn.Name, a.availableDay, l.SkillName
          FROM ContactNames cn,
               Users u,
               IsAvailable a,
@@ -37,11 +41,15 @@ async function getUsers(availableDay, skillName, userType) {
            AND u.UserID = a.UserID
            AND u.UserID = ut.UserID
            AND ut.UserID = l.UserID
-           AND a.availableDate = :availableDate
+           AND a.availableDay = :availableDay
            AND l.SkillName = :skillName
         `,
-        [parseInt(availableDay), skillName],
+        [availableDay, skillName],
+        {
+          outFormat: oracledb.OBJECT, // Return the result as Object
+        },
       );
+
       return result.rows;
     }).catch(() => {
       return [];
