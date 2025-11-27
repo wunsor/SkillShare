@@ -385,10 +385,11 @@ document.getElementById('login-user').addEventListener('submit', async (e) => {
             isLearner = Object.keys(learningSkills).length > 0;
 
             // Show dashboard
+            document.activeElement.blur();
             document.getElementById('header').classList.remove('hidden');
             document.querySelector('.hero').classList.add('hidden');
             document.getElementById('mainSection').classList.add('hidden');
-
+            document.getElementById('header').scrollIntoView({ behavior: "smooth", block: "start" });
             document.getElementById("dashboardWelcome").textContent = `Welcome to SkillSwap, ${namee}!`;
 
             setMode(isTeacher); // set initial dashboard colors
@@ -463,11 +464,6 @@ function setMode(isTeacher) {
             table.style.backgroundColor = '#e6f7ff'; // light blue
             table.style.color = '#04506c';
         }
-        table.style.borderCollapse = 'collapse';
-        table.querySelectorAll('th, td').forEach(cell => {
-            cell.style.padding = '8px 12px';
-            cell.style.border = '1px solid #ccc';
-        });
     }
 
 
