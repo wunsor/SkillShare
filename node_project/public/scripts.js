@@ -369,7 +369,50 @@ async function findSkills() {
 //Finds skills with higher rating
 // TODO
 
-async function findHigherSkills() {}
+async function findHigherSkills() {
+    const table = document.getElementById('findRatingsTable');
+    const tbody = table.querySelector('tbody');
+
+    // Clear any existing rows
+    tbody.innerHTML = '';
+    console.log("Fetching ratings table: ");
+
+    try {
+        // Fetch skills taught
+        const rating = document.getElementById("findRating").value;
+        const response = await fetch(`/get-skills-with-higher-average-rating?rating=${rating}`, { method: 'GET' });
+        const responseData = await response.json();
+
+        if (responseData.data && responseData.data.length > 0) {
+            responseData.data.forEach(cert => {
+                const tr = document.createElement('tr');
+                
+                const tdName = document.createElement('td');
+                tdName.textContent = cert[0]; // Skill Name
+                const tdProficiency = document.createElement('td');
+                tdProficiency.textContent = cert[1]; // Average Proficiency
+
+                tr.appendChild(tdName);
+                tr.appendChild(tdProficiency);
+
+                tbody.appendChild(tr);
+            });
+            table.classList.remove('hidden'); // show table
+        } else {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.setAttribute('colspan', 3);
+            td.textContent = 'No skill counts found.';
+            td.style.textAlign = 'center';
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            table.classList.remove('hidden'); // show table anyway
+        }
+    } catch (err) {
+        console.error('Error fetching average ratings:', err);
+        alert('Failed to fetch average ratings.');
+    }
+}
 
 //Gets most unique category
 // TODO
