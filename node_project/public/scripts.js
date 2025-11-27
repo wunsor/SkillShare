@@ -217,6 +217,7 @@ async function deleteSkill(skillName) {
         skillName: skillName
     };
 
+    console.log("JSON payload:", JSON.stringify(payload, null, 2));
     try {
         const response = await fetch("/delete-skill", {
             method: "DELETE",
@@ -416,6 +417,7 @@ function setMode(isTeacher) {
     }
 }
     setMode(false);
+    renderSkills(); 
 
     // Event Listener
     modeSwitch.addEventListener('change', () => {
