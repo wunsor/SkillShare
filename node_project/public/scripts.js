@@ -269,14 +269,6 @@ async function findPerson() {
         alert("Error in find!");
     }
 }
-
-// This is needed coz when its hidden and you try to load then it always gives null afterwards
-// so put all event listener creation stuff here pls
-
-document.addEventListener('DOMContentLoaded', () => {
-    // Mode switch – when user toggles, refresh skill list
-document.getElementById("modeSwitch").addEventListener("change", renderSkills);
-
 // Render skills based on learner/teacher mode
 function renderSkills() {
     const listElem = document.getElementById("displaySkillsList");
@@ -314,6 +306,12 @@ function renderSkills() {
 }
 
 
+// This is needed coz when its hidden and you try to load then it always gives null afterwards
+// so put all event listener creation stuff here pls
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Mode switch – when user toggles, refresh skill list
+document.getElementById("modeSwitch").addEventListener("change", renderSkills);
     // ----------------------------
     // Listening
     // ----------------------------
