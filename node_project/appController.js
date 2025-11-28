@@ -111,11 +111,17 @@ router.delete("/delete-skill", async (req, res) => {
 
 // query 4: selection
 router.get("/certificates", async (req, res) => {
+  console.log(req.query);
   const {
     userID,
+    date1,
+    comp1,
+    date2,
+    comp2,
+    operator
   } = req.query;
 
-  const tableContent = await appService.getCertificates(userID);
+  const tableContent = await appService.getCertificates(userID, date1, comp1, date2, comp2, operator);
   res.json({ data: tableContent });
 });
 
