@@ -73,17 +73,17 @@ router.post("/user-data", async (req, res) => {
 
 
 // Fetch user info for login
-router.get('/login-user', async (req, res) => {
-    const userID = parseInt(req.query.userID, 10);
-    if (!userID) return res.status(400).json({ success: false, msg: 'UserID required' });
-    try {
-        const userData = await appService.fetchUserByID(userID);
-        if (!userData) return res.status(404).json({ success: false, msg: 'User not found' });
-        return res.json({ success: true, data: userData });
-    } catch (err) {
-        console.error('Login fetch error:', err);
-        return res.status(500).json({ success: false, msg: 'Server error' });
-    }
+router.get("/login-user", async (req, res) => {
+  const userID = parseInt(req.query.userID, 10);
+  if (!userID) return res.status(400).json({ success: false, msg: "UserID required" });
+  try {
+    const userData = await appService.fetchUserByID(userID);
+    if (!userData) return res.status(404).json({ success: false, msg: "User not found" });
+    return res.json({ success: true, data: userData });
+  } catch (err) {
+    console.error("Login fetch error:", err);
+    return res.status(500).json({ success: false, msg: "Server error" });
+  }
 });
 
 // query 2: update
@@ -151,7 +151,7 @@ router.get("/selected-users", async (req, res) => {
   } = req.query;
 
   let userType;
-  if (booleanIsTeacher === true) {
+  if (booleanIsTeacher === "true") {
     userType = "Teacher";
   } else {
     userType = "Learner";
