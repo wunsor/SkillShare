@@ -535,14 +535,29 @@ function renderSkills() {
 
     // Determine which set to show
     const inTeacherMode = document.getElementById("modeSwitch").checked;
+    const modeSwitch = document.getElementById("modeSwitch");
+
+    // 🔥 Ensure body theme always matches toggle state
+    if (modeSwitch.checked) {
+        document.body.classList.add("teacher-mode");
+        document.body.classList.remove("learner-mode");
+    } else {
+        document.body.classList.add("learner-mode");
+        document.body.classList.remove("teacher-mode");
+    }
+    
     let dict = inTeacherMode ? teachingSkills : learningSkills;
 
     if (!dict || Object.keys(dict).length === 0) {
-        msgElem.textContent = inTeacherMode
-            ? "You are not teaching any skills."
-            : "You are not learning any skills.";
-        return;
-    }
+    msgElem.textContent = inTeacherMode
+        ? "You are not teaching any skills."
+        : "You are not learning any skills.";
+
+    // Faded white text
+    msgElem.style.color = "rgba(255, 255, 255, 0.7)";
+
+    return;
+}
 
     msgElem.textContent = "";
 
@@ -669,80 +684,351 @@ document.getElementById('login-user').addEventListener('submit', async (e) => {
     const updateButton = document.getElementById('updateBtn');
     if (updateButton) updateButton.addEventListener("click", updateName);
 
+// function setMode(isTeacher) {
+//     const header = document.getElementById('header');
+//     const modeLabel = document.getElementById('modeLabel');
+    
+//     const certButton = document.getElementById('certificatesBtn');
+//     const dashboardMessage = document.getElementById('dashboardMessage');
+//     const table = document.getElementById('certificatesTable');
+
+//     const findPersonHeading = document.getElementById('findPersonHeading');
+//     const findUserBtn = document.getElementById('findUserBtn');
+//     const findSkillsTaughtBtn = document.getElementById('findSkillsTaughtBtn');
+
+// // if (isTeacher) {
+// //     // Heading text
+// //     if (findPersonHeading) findPersonHeading.textContent = 'Find Learner';
+    
+// //     // Button styles
+// //     if (findUserBtn) {
+// //         findUserBtn.style.color = '#ffffff';             // text always white
+// //         findUserBtn.style.backgroundColor = '#b03480';  // darker background
+// //         findUserBtn.style.borderColor = '#d45ca2';      // optional: border accent
+// //         findUserBtn.classList.remove('learner-mode-btn');
+// //         findUserBtn.classList.add('teacher-mode-btn');
+// //     }
+// //     if (findSkillsTaughtBtn) {
+// //         findSkillsTaughtBtn.style.color = '#ffffff';             // text always white
+// //         findSkillsTaughtBtn.style.backgroundColor = '#b03480';  // darker background
+// //         findSkillsTaughtBtn.style.borderColor = '#d45ca2';      // optional: border accent
+// //         findSkillsTaughtBtn.classList.remove('learner-mode-btn');
+// //         findSkillsTaughtBtn.classList.add('teacher-mode-btn');
+// //     }
+// // } else {
+// //     if (findPersonHeading) findPersonHeading.textContent = 'Find Teacher';
+    
+// //     // Button styles
+// //     if (findUserBtn) {
+// //         findUserBtn.style.color = '#ffffff';            // text always white
+// //         findUserBtn.style.backgroundColor = '#3a66bf'; // darker background
+// //         findUserBtn.style.borderColor = '#45aac6';     // optional: border accent
+// //         findUserBtn.classList.remove('teacher-mode-btn');
+// //         findUserBtn.classList.add('learner-mode-btn');
+// //     }
+// //     if (findSkillsTaughtBtn) {
+// //         findSkillsTaughtBtn.style.color = '#ffffff';            // text always white
+// //         findSkillsTaughtBtn.style.backgroundColor = '#3a66bf'; // darker background
+// //         findSkillsTaughtBtn.style.borderColor = '#45aac6';     // optional: border accent
+// //         findSkillsTaughtBtn.classList.remove('teacher-mode-btn');
+// //         findSkillsTaughtBtn.classList.add('learner-mode-btn');
+// //     }
+// // }
+
+
+//     // Certificate filters
+//     const filterElements = document.querySelectorAll(
+//         '#certificateFilters select, #certificateFilters input[type="date"]'
+//     );
+
+//     if (table) {
+//         if (isTeacher) {
+//             table.style.backgroundColor = '#ffe6f0'; // light pink
+//             table.style.color = '#6f1831';
+//         } else {
+//             table.style.backgroundColor = '#e6f7ff'; // light blue
+//             table.style.color = '#04506c';
+//         }
+//     }
+//     if (isTeacher) {
+//         const teacherColor = '#d45ca2';
+//         header.style.background = 'linear-gradient(135deg, #d45ca2ff 0%, #6f1831ff 100%)';
+//         if (modeLabel) modeLabel.textContent = 'Teacher Mode';
+//         dashboardMessage.textContent = "You're in Teacher Mode. Toggle to Learner Mode to switch.";
+//         dashboardMessage.style.color = 'white';
+
+//         updateButton.style.color = teacherColor;
+//         updateButton.classList.remove('learner-mode-btn');
+//         updateButton.classList.add('teacher-mode-btn');
+
+//         certButton.style.color = teacherColor;
+//         certButton.classList.remove('learner-mode-btn');
+//         certButton.classList.add('teacher-mode-btn');
+
+//         // Certificate filter elements
+//         filterElements.forEach(el => {
+//             el.style.backgroundColor = '#ffe6f0';
+//             el.style.color = '#6f1831';
+//             el.style.border = '1px solid #d45ca2';
+//         });
+
+//         // Placeholder colors
+//         document.querySelectorAll(
+//             '#teachSkillInput, #learnSkillInput, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName'
+//         ).forEach(el => el.style.setProperty('--placeholder-color', '#d45ca2'));
+
+//     } else {
+//         const learnerColor = '#45aac6';
+//         header.style.background = 'linear-gradient(135deg, #45aac6ff 0%, #6a11cb 100%)';
+//         if (modeLabel) modeLabel.textContent = 'Learner Mode';
+//         dashboardMessage.textContent = "You're in Learner Mode. Toggle to Teacher Mode to switch.";
+//         dashboardMessage.style.color = 'white';
+
+//         updateButton.style.color = learnerColor;
+//         updateButton.classList.remove('teacher-mode-btn');
+//         updateButton.classList.add('learner-mode-btn');
+
+//         certButton.style.color = learnerColor;
+//         certButton.classList.remove('teacher-mode-btn');
+//         certButton.classList.add('learner-mode-btn');
+
+//         // Certificate filter elements
+//         filterElements.forEach(el => {
+//             el.style.backgroundColor = '#e6f7ff';
+//             el.style.color = '#04506c';
+//             el.style.border = '1px solid #45aac6';
+//         });
+
+//         // Placeholder colors
+//         document.querySelectorAll(
+//             '#teachSkillInput, #learnSkillInput, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName'
+//         ).forEach(el => el.style.setProperty('--placeholder-color', '#45aac6'));
+//     }
+
+//     const dateFilters = document.querySelectorAll('.filter-select, .filter-date');
+
+//     dateFilters.forEach(el => {
+//         el.style.backgroundColor = isTeacher
+//             ? 'rgba(255,255,255,0.1)' // darker for teacher mode
+//             : 'rgba(255,255,255,0.1)'; // lighter for learner mode
+//         el.style.color = 'white';
+//         el.style.border = '1px solid rgba(255,255,255,0.5)';
+//     });
+    
+
+// }
+
+// function setMode(isTeacher) {
+//     const header = document.getElementById('header');
+//     const modeLabel = document.getElementById('modeLabel');
+//     const dashboardMessage = document.getElementById('dashboardMessage');
+
+//     // Buttons that should follow mode styling
+//     const buttons = document.querySelectorAll(
+//         'button.btn, #updateButton, #certificatesBtn, #findUserBtn, #findSkillsTaughtBtn, #ratingsUserBtn, #uniqueCategoryBtn, #getTeachersBtn'
+//     );
+
+//     // Certificate filters
+//     const filterElements = document.querySelectorAll(
+//         '#certificateFilters select, #certificateFilters input[type="date"]'
+//     );
+
+//     const table = document.getElementById('certificatesTable');
+
+//     if (isTeacher) {
+//         const teacherColor = '#d45ca2';
+//         header.style.background = 'linear-gradient(135deg, #d45ca2ff 0%, #6f1831ff 100%)';
+//         if (modeLabel) modeLabel.textContent = 'Teacher Mode';
+//         if (dashboardMessage) {
+//             dashboardMessage.textContent = "You're in Teacher Mode. Toggle to Learner Mode to switch.";
+//             dashboardMessage.style.color = 'white';
+//         }
+
+//         // Update all buttons
+//         buttons.forEach(btn => {
+//             btn.style.color = '#ffffff';
+//             btn.style.backgroundColor = '#b03480';
+//             btn.style.borderColor = '#d45ca2';
+//             btn.classList.remove('learner-mode-btn');
+//             btn.classList.add('teacher-mode-btn');
+//         });
+
+//         // Certificate filter elements
+//         filterElements.forEach(el => {
+//             el.style.backgroundColor = '#ffe6f0';
+//             el.style.color = '#6f1831';
+//             el.style.border = '1px solid #d45ca2';
+//         });
+
+//         // Table styling
+//         if (table) {
+//             table.style.backgroundColor = '#ffe6f0';
+//             table.style.color = '#6f1831';
+//         }
+
+//         // Placeholder colors
+//         document.querySelectorAll(
+//             '#teachSkillInput, #learnSkillInput, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName'
+//         ).forEach(el => el.style.setProperty('--placeholder-color', '#d45ca2'));
+
+//     } else {
+//         const learnerColor = '#45aac6';
+//         header.style.background = 'linear-gradient(135deg, #45aac6ff 0%, #6a11cb 100%)';
+//         if (modeLabel) modeLabel.textContent = 'Learner Mode';
+//         if (dashboardMessage) {
+//             dashboardMessage.textContent = "You're in Learner Mode. Toggle to Teacher Mode to switch.";
+//             dashboardMessage.style.color = 'white';
+//         }
+
+//         // Update all buttons
+//         buttons.forEach(btn => {
+//             btn.style.color = '#ffffff';
+//             btn.style.backgroundColor = '#3a66bf';
+//             btn.style.borderColor = '#45aac6';
+//             btn.classList.remove('teacher-mode-btn');
+//             btn.classList.add('learner-mode-btn');
+//         });
+
+//         // Certificate filter elements
+//         filterElements.forEach(el => {
+//             el.style.backgroundColor = '#e6f7ff';
+//             el.style.color = '#04506c';
+//             el.style.border = '1px solid #45aac6';
+//         });
+
+//         // Table styling
+//         if (table) {
+//             table.style.backgroundColor = '#e6f7ff';
+//             table.style.color = '#04506c';
+//         }
+
+//         // Placeholder colors
+//         document.querySelectorAll(
+//             '#teachSkillInput, #learnSkillInput, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName'
+//         ).forEach(el => el.style.setProperty('--placeholder-color', '#45aac6'));
+//     }
+
+//     // Date filter dropdowns
+//     const dateFilters = document.querySelectorAll('.filter-select, .filter-date');
+//     dateFilters.forEach(el => {
+//         el.style.backgroundColor = 'rgba(255,255,255,0.1)';
+//         el.style.color = 'white';
+//         el.style.border = '1px solid rgba(255,255,255,0.5)';
+//     });
+// }
+
 function setMode(isTeacher) {
     const header = document.getElementById('header');
-    const modeLabel = document.getElementById('modeLabel'); // make sure this exists
-    
-    const certButton = document.getElementById('certificatesBtn');
+    const modeLabel = document.getElementById('modeLabel');
     const dashboardMessage = document.getElementById('dashboardMessage');
 
+    // Buttons that should follow mode styling
+    const buttons = document.querySelectorAll(
+        'button.btn, #updateButton, #certificatesBtn, #findUserBtn, #findSkillsTaughtBtn, #ratingsUserBtn, #uniqueCategoryBtn, #getTeachersBtn'
+    );
+
+    // Certificate filters
+    const filterElements = document.querySelectorAll(
+        '#certificateFilters select, #certificateFilters input[type="date"]'
+    );
+
     const table = document.getElementById('certificatesTable');
-    if (table) {
+
+    buttons.forEach(btn => {
+        const inRightPanel = btn.closest('.right-panel') !== null;
+
         if (isTeacher) {
-            table.style.backgroundColor = '#ffe6f0'; // light pink
-            table.style.color = '#6f1831';
+            let bgColor = '#b03480';
+            let borderColor = '#d45ca2';
+            if (inRightPanel) {
+                bgColor = '#9b2b6d'; // slightly darker for right panel
+                borderColor = '#c24497';
+            }
+
+            btn.style.color = '#ffffff';
+            btn.style.backgroundColor = bgColor;
+            btn.style.borderColor = borderColor;
+            btn.classList.remove('learner-mode-btn');
+            btn.classList.add('teacher-mode-btn');
+
         } else {
-            table.style.backgroundColor = '#e6f7ff'; // light blue
-            table.style.color = '#04506c';
+            let bgColor = '#3a66bf';
+            let borderColor = '#45aac6';
+            if (inRightPanel) {
+                bgColor = '#3c2fc1ff'; // slightly darker for right panel
+                borderColor = '#3d8aa0';
+            }
+
+            btn.style.color = '#ffffff';
+            btn.style.backgroundColor = bgColor;
+            btn.style.borderColor = borderColor;
+            btn.classList.remove('teacher-mode-btn');
+            btn.classList.add('learner-mode-btn');
         }
-    }
+    });
 
-
+    // Header, mode label, and dashboard message
     if (isTeacher) {
-        const teacherColor = '#d45ca2';
-        // Header gradient
         header.style.background = 'linear-gradient(135deg, #d45ca2ff 0%, #6f1831ff 100%)';
-        
-        // Mode label text
         if (modeLabel) modeLabel.textContent = 'Teacher Mode';
+        if (dashboardMessage) {
+            dashboardMessage.textContent = "You're in Teacher Mode. Toggle to Learner Mode to switch.";
+            dashboardMessage.style.color = 'white';
+        }
 
-        // Dashboard message under toggle
-        dashboardMessage.textContent = "You're in Teacher Mode. Toggle to Learner Mode to switch.";
-        dashboardMessage.style.color = 'white';
-        dashboardMessage.style.display = 'block'; // force visibility
+        // Certificate filter elements
+        filterElements.forEach(el => {
+            el.style.backgroundColor = '#ffe6f0';
+            el.style.color = '#6f1831';
+            el.style.border = '1px solid #d45ca2';
+        });
 
-        // Update button color + hover class
-        updateButton.style.color = '#d45ca2';
-        updateButton.classList.remove('learner-mode-btn');
-        updateButton.classList.add('teacher-mode-btn');
+        if (table) {
+            table.style.backgroundColor = '#ffe6f0';
+            table.style.color = '#6f1831';
+        }
 
-        // Cert button
-        certButton.style.color = teacherColor;
-        certButton.classList.remove('learner-mode-btn');
-        certButton.classList.add('teacher-mode-btn');
-
-        // Placeholder colors for inputs
-        document.querySelectorAll('#teachSkillInput, #learnSkillInput, #updateOldName, #updateNewName, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName')
-        .forEach(el => el.style.setProperty('--placeholder-color', '#d45ca2'));
+        document.querySelectorAll(
+            '#teachSkillInput, #learnSkillInput, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName'
+        ).forEach(el => el.style.setProperty('--placeholder-color', '#d45ca2'));
 
     } else {
-        const learnerColor = '#45aac6';
-        // Header gradient
         header.style.background = 'linear-gradient(135deg, #45aac6ff 0%, #6a11cb 100%)';
-        
-        // Mode label text
         if (modeLabel) modeLabel.textContent = 'Learner Mode';
+        if (dashboardMessage) {
+            dashboardMessage.textContent = "You're in Learner Mode. Toggle to Teacher Mode to switch.";
+            dashboardMessage.style.color = 'white';
+        }
 
-        // Dashboard message under toggle
-        dashboardMessage.textContent = "You're in Learner Mode. Toggle to Teacher Mode to switch.";
-        dashboardMessage.style.color = 'white';
-        dashboardMessage.style.display = 'block'; // force visibility
+        // Certificate filter elements
+        filterElements.forEach(el => {
+            el.style.backgroundColor = '#e6f7ff';
+            el.style.color = '#04506c';
+            el.style.border = '1px solid #45aac6';
+        });
 
-        // Update button color + hover class
-        updateButton.style.color = '#45aac6';
-        updateButton.classList.remove('teacher-mode-btn');
-        updateButton.classList.add('learner-mode-btn');
+        if (table) {
+            table.style.backgroundColor = '#e6f7ff';
+            table.style.color = '#04506c';
+        }
 
-        // Cert button
-        certButton.style.color = learnerColor;
-        certButton.classList.remove('teacher-mode-btn');
-        certButton.classList.add('learner-mode-btn');
-
-        // Placeholder colors for inputs
-        document.querySelectorAll('#teachSkillInput, #learnSkillInput, #updateOldName, #updateNewName, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName')
-            .forEach(el => el.style.setProperty('--placeholder-color', '#45aac6'));
+        document.querySelectorAll(
+            '#teachSkillInput, #learnSkillInput, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName'
+        ).forEach(el => el.style.setProperty('--placeholder-color', '#45aac6'));
     }
+
+    // Date filter dropdowns
+    const dateFilters = document.querySelectorAll('.filter-select, .filter-date');
+    dateFilters.forEach(el => {
+        el.style.backgroundColor = 'rgba(255,255,255,0.1)';
+        el.style.color = 'white';
+        el.style.border = '1px solid rgba(255,255,255,0.5)';
+    });
 }
+
+
+
+
     setMode(false);
     renderSkills(); 
 

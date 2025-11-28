@@ -352,14 +352,14 @@ hr {
 .left-panel {
     flex: 1;
     max-width: 300px;
-    padding-top: 20px;
+    padding-top: 10px;
 }
 
 .right-panel {
     flex: 1;
     max-width: 500px;
     margin-left: 20px;
-    padding-top: 20px;
+    padding-top: 10px;
 }
 
 /* ----------------------------
@@ -421,7 +421,7 @@ hr {
 
 #dashboard input::placeholder,
 .right-panel input::placeholder {
-    color: var(--placeholder-color, #aaa);
+    color: var(--placeholder-color, rgba(255,255,255,0.7));
 }
 
 /* Remove black border on focus */
@@ -595,3 +595,423 @@ input:checked + .slider:before {
     cursor: pointer;
 }
 
+
+/* ============================= */
+/* MATCH FIND SECTION TO DASHBOARD THEME */
+/* ============================= */
+
+#findSection {
+    display: flex;
+    padding: 40px;
+    gap: 40px;
+    background: var(--section-bg, #f7f7f7); /* matches dashboard default */
+}
+
+/* Match left/right layout of the dashboard */
+#findSection .left-panel,
+#findSection .right-panel {
+    flex: 1;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0px 4px 18px rgba(0,0,0,0.08);
+}
+
+/* Make Find Section buttons match learner/teacher theme */
+#findSection .btn {
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+/* When learner mode */
+.learner-mode #findSection .btn {
+    background-color: #3aa9ff;
+    color: white;
+    border: none;
+}
+.learner-mode #findSection .btn:hover {
+    background-color: #1f8ce0;
+}
+
+/* When teacher mode */
+.teacher-mode #findSection .btn {
+    background-color: #ffa034;
+    color: white;
+    border: none;
+}
+.teacher-mode #findSection .btn:hover {
+    background-color: #e5871f;
+}
+
+/* Match table styles to dashboard tables */
+#findSection table {
+    margin-top: 10px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 12px rgba(0, 0, 0, 0.1);
+}
+
+.filter-select, .filter-date {
+    padding: 6px;
+    border-radius: 6px;
+    border: none;
+    background: #222;
+    color: white;
+}
+
+.filter-select:focus, .filter-date:focus {
+    outline: 2px solid #00bfff;
+}
+
+body.teacher-mode {
+    background-color: #1f1f2e;
+    color: white;
+}
+
+body.teacher-mode .skill-item {
+    background: #3a3a55;
+    border: 1px solid #666;
+}
+
+body.teacher-mode #displaySkillsList li {
+    color: #fff;
+}
+
+
+body.learner-mode {
+    background-color: #f7f7ff;
+    color: #222;
+}
+
+body.learner-mode .skill-item {
+    background: #ffffff;
+    border: 1px solid #ccc;
+}
+
+body.learner-mode #displaySkillsList li {
+    color: #222;
+}
+
+
+/* Available Day Dropdown in Find Section */
+.find-day-dropdown {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.5);
+    background-color: rgba(255,255,255,0.1);
+    color: white;
+    font-size: 14px;
+    width: 150px;
+    cursor: pointer;
+    margin-top: 8px;
+}
+
+/* Focus effect */
+.find-day-dropdown:focus {
+    outline: none;
+    border-color: #00bfff;
+    background-color: rgba(255,255,255,0.15);
+}
+
+/* Optional: dropdown arrow color adjustment */
+.find-day-dropdown option {
+    background-color: #222; /* darker background for options */
+    color: white;
+}
+
+/* Certificates Date Filters Dropdowns */
+.filter-select,
+.filter-date {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.5);
+    background-color: rgba(255,255,255,0.1); /* transparent like Available Day */
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* Focus effect */
+.filter-select:focus,
+.filter-date:focus {
+    outline: none;
+    border-color: #00bfff;
+    background-color: rgba(255,255,255,0.15);
+}
+
+/* Optional: dropdown options colors */
+.filter-select option,
+.filter-date option {
+    background-color: #222; /* dark options */
+    color: white;
+}
+
+
+/* Find Skill Name Input */
+#findSkillName {
+    padding: 10px 12px;                  /* taller than before */
+    border-radius: 8px;                   /* rounded edges */
+    border: 1px solid rgba(255,255,255,0.5);
+    background-color: rgba(255,255,255,0.1);  /* transparent dark background */
+    color: white;                         /* text color */
+    font-size: 14px;
+    width: 100%;                          /* optional, matches dropdown width */
+    box-sizing: border-box;
+    cursor: text;
+}
+
+/* Focus effect */
+#findSkillName:focus {
+    outline: none;
+    border-color: #00bfff;                /* subtle highlight */
+    background-color: rgba(255,255,255,0.15);
+}
+
+/* Placeholder color */
+#findSkillName::placeholder {
+    color: rgba(255,255,255,0.7);        /* lighter white for placeholder */
+}
+
+
+/* Left Panel Tables & Buttons */
+.left-panel .btn {
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: white;
+    background-color: rgba(255,255,255,0.1); /* transparent dark */
+    border: 1px solid rgba(255,255,255,0.5);
+    transition: 0.2s ease;
+}
+
+.left-panel .btn:hover {
+    background-color: rgba(255,255,255,0.2);
+}
+
+/* Tables in left panel */
+.left-panel table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 10px;
+    color: white;
+    background-color: rgba(255,255,255,0.1);
+}
+
+.left-panel th, 
+.left-panel td {
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    color: white;
+}
+
+.left-panel th {
+    background-color: rgba(255,255,255,0.2);
+    font-weight: 600;
+}
+
+.left-panel tr:last-child td {
+    border-bottom: none;
+}
+
+.left-panel tr:hover td {
+    background-color: rgba(255,255,255,0.3);
+}
+
+/* Container spacing */
+#findRatingsContainer {
+    margin-top: 30px;
+}
+
+/* Inputs in left panel (text/number) */
+.left-panel-input {
+    width: 150px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.5);
+    background-color: rgba(255,255,255,0.1);
+    color: white;
+    font-size: 14px;
+    margin-bottom: 12px;
+    box-sizing: border-box;
+}
+
+/* Focus effect for input */
+.left-panel-input:focus {
+    outline: none;
+    border-color: #00bfff;
+    background-color: rgba(255,255,255,0.15);
+}
+
+/* Buttons in left panel */
+.left-panel-btn {
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+    background-color: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: 0.2s ease;
+    margin-bottom: 12px;
+}
+
+/* Hover effect for button */
+.left-panel-btn:hover {
+    background-color: rgba(255,255,255,0.2);
+}
+
+/* Tables in left panel */
+.left-panel-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 10px;
+    color: white;
+    background-color: rgba(255,255,255,0.1);
+}
+
+/* Table header */
+.left-panel-table th {
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    background-color: rgba(255,255,255,0.2);
+    font-weight: 600;
+}
+
+/* Table body cells */
+.left-panel-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+}
+
+/* Remove border for last row */
+.left-panel-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* Hover effect for rows */
+.left-panel-table tr:hover td {
+    background-color: rgba(255,255,255,0.3);
+    cursor: pointer;
+}
+
+
+/* Find Rating Input - matches Find Skill Name style */
+#findRating {
+    padding: 10px 12px;                  /* taller than before */
+    border-radius: 8px;                   /* rounded edges */
+    border: 1px solid rgba(255,255,255,0.5);
+    background-color: rgba(255,255,255,0.1);  /* transparent dark background */
+    color: white;                         /* text color */
+    font-size: 14px;
+    width: 100%;                          /* full width */
+    box-sizing: border-box;
+    cursor: text;
+}
+
+/* Focus effect */
+#findRating:focus {
+    outline: none;
+    border-color: #00bfff;                /* subtle highlight */
+    background-color: rgba(255,255,255,0.15);
+}
+
+/* Placeholder color */
+#findRating::placeholder {
+    color: rgba(255,255,255,0.7);        /* lighter white for placeholder */
+}
+
+#ratingsUserBtn {
+    margin-top: 20px;  /* add spacing from input above */
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: white;
+    background-color: rgba(255,255,255,0.1); /* transparent dark */
+    border: 1px solid rgba(255,255,255,0.5);
+    transition: 0.2s ease;
+}
+
+#ratingsUserBtn:hover {
+    background-color: rgba(255,255,255,0.2);
+}
+
+/* Right panel buttons below each heading */
+.right-panel .btn {
+    margin-top: 10px;                  /* spacing from heading or element above */
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: white;
+    background-color: rgba(255,255,255,0.1); /* transparent dark */
+    border: 1px solid rgba(255,255,255,0.5);
+    transition: 0.2s ease;
+}
+.right-panel .btn:hover {
+    background-color: rgba(255,255,255,0.2);
+}
+
+/* Right panel tables */
+.right-panel table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 10px;                  /* space above table */
+    color: white;
+    background-color: rgba(255,255,255,0.1);
+}
+
+.right-panel th,
+.right-panel td {
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    color: white;
+}
+
+.right-panel th {
+    background-color: rgba(255,255,255,0.2);
+    font-weight: 600;
+}
+
+.right-panel tr:last-child td {
+    border-bottom: none;
+}
+
+.right-panel button.btn {
+    width: auto !important;       /* make sure it fits content */
+    max-width: 200px;             /* optional: limit max width */
+    padding: 8px 20px;            /* consistent padding */
+    display: inline-block;        /* prevents stretching */
+    margin-bottom: 12px;          /* spacing below */
+    text-align: center;           /* center text */
+}
+
+.right-panel #dashboard input,
+.right-panel #dashboard button.btn {
+    width: auto;               /* fit content, not full width */
+    max-width: 250px;          /* optional: prevent overly wide */
+    display: inline-block;     /* prevents full-width stretching */
+    margin-bottom: 10px;       /* spacing between elements */
+}
+
+.left-panel {
+    margin-left: 2%;   /* small left margin */
+}
