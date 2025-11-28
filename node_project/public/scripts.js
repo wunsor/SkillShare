@@ -172,7 +172,7 @@ async function updateName(event) {
         oldName: oldNameValue,
         newName: newNameValue,
         newPhone: newPhoneValue,
-            
+
     };
 
     console.log("JSON payload:", JSON.stringify(payload, null, 2));
@@ -246,7 +246,7 @@ async function deleteSkill(skillName) {
 //         if (responseData.data && responseData.data.length > 0) {
 //             responseData.data.forEach(cert => {
 //                 const tr = document.createElement('tr');
-                
+
 //                 const tdID = document.createElement('td');
 //                 tdID.textContent = cert[0]; // CertificateID
 //                 const tdTitle = document.createElement('td');
@@ -370,7 +370,7 @@ async function findPerson() {
         if (responseData.data && responseData.data.length > 0) {
             responseData.data.forEach(cert => {
                 const tr = document.createElement('tr');
-                
+
                 const tdName = document.createElement('td');
                 tdName.textContent = cert[0]; // Teacher Name
 
@@ -412,7 +412,7 @@ async function findSkills() {
         if (responseData.data && responseData.data.length > 0) {
             responseData.data.forEach(cert => {
                 const tr = document.createElement('tr');
-                
+
                 const tdName = document.createElement('td');
                 tdName.textContent = cert[0]; // Skill Name
                 const tdNumber = document.createElement('td');
@@ -460,11 +460,11 @@ async function findHigherSkills() {
         if (responseData.data && responseData.data.length > 0) {
             responseData.data.forEach(cert => {
                 const tr = document.createElement('tr');
-                
+
                 const tdName = document.createElement('td');
                 tdName.textContent = cert[0]; // Skill Name
                 const tdProficiency = document.createElement('td');
-                tdProficiency.textContent = cert[1]; // Average Proficiency
+                tdProficiency.textContent = cert[1].toPrecision(2); // Average Proficiency
 
                 tr.appendChild(tdName);
                 tr.appendChild(tdProficiency);
@@ -507,7 +507,7 @@ async function getUniqueCategories() {
         if (responseData.data && responseData.data.length > 0) {
             responseData.data.forEach(cert => {
                 const tr = document.createElement('tr');
-                
+
                 const tdName = document.createElement('td');
                 tdName.textContent = cert[0]; // Category Name
 
@@ -551,7 +551,7 @@ async function getTeachersTeachingAll() {
         if (responseData.data && responseData.data.length > 0) {
             responseData.data.forEach(cert => {
                 const tr = document.createElement('tr');
-                
+
                 const tdName = document.createElement('td');
                 tdName.textContent = cert[0]; // teacher's names
 
@@ -595,7 +595,7 @@ function renderSkills() {
         document.body.classList.add("learner-mode");
         document.body.classList.remove("teacher-mode");
     }
-    
+
     let dict = inTeacherMode ? teachingSkills : learningSkills;
 
     if (!dict || Object.keys(dict).length === 0) {
@@ -686,7 +686,7 @@ document.getElementById('login-user').addEventListener('submit', async (e) => {
 
     const finishBtn = document.getElementById("finishSignupBtn");
     if (finishBtn) finishBtn.addEventListener("click", addUserData);
-    
+
     const certButton = document.getElementById('certificatesBtn');
     if (certButton) certButton.addEventListener("click", getCerts);
 
@@ -725,7 +725,7 @@ document.getElementById('login-user').addEventListener('submit', async (e) => {
 // function setMode(isTeacher) {
 //     const header = document.getElementById('header');
 //     const modeLabel = document.getElementById('modeLabel');
-    
+
 //     const certButton = document.getElementById('certificatesBtn');
 //     const dashboardMessage = document.getElementById('dashboardMessage');
 //     const table = document.getElementById('certificatesTable');
@@ -737,7 +737,7 @@ document.getElementById('login-user').addEventListener('submit', async (e) => {
 // // if (isTeacher) {
 // //     // Heading text
 // //     if (findPersonHeading) findPersonHeading.textContent = 'Find Learner';
-    
+
 // //     // Button styles
 // //     if (findUserBtn) {
 // //         findUserBtn.style.color = '#ffffff';             // text always white
@@ -755,7 +755,7 @@ document.getElementById('login-user').addEventListener('submit', async (e) => {
 // //     }
 // // } else {
 // //     if (findPersonHeading) findPersonHeading.textContent = 'Find Teacher';
-    
+
 // //     // Button styles
 // //     if (findUserBtn) {
 // //         findUserBtn.style.color = '#ffffff';            // text always white
@@ -852,7 +852,7 @@ document.getElementById('login-user').addEventListener('submit', async (e) => {
 //         el.style.color = 'white';
 //         el.style.border = '1px solid rgba(255,255,255,0.5)';
 //     });
-    
+
 
 // }
 function setMode(isTeacher) {
@@ -975,7 +975,7 @@ function setMode(isTeacher) {
 
 
     setMode(false);
-    renderSkills(); 
+    renderSkills();
 
     // Event Listener
     modeSwitch.addEventListener('change', () => {

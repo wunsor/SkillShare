@@ -4,9 +4,11 @@ const { withOracleDB } = require("../../db");
 async function getTeacherTeachingAll() {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(`
-        SELECT T.UserID
-        FROM Teacher T
-        WHERE NOT EXISTS (SELECT S.SkillName
+        SELECT U.Name
+        FROM Teacher T,
+             Users U
+        WHERE T.UserID = U.UserID
+          AND NOT EXISTS (SELECT S.SkillName
                           FROM Skills S
           MINUS
           SELECT TE.SkillName

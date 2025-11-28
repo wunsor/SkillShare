@@ -8,6 +8,7 @@ async function getSkillsWithHigherAverageRating(rating) {
       FROM Teaches
       GROUP BY SkillName
       HAVING AVG(TeachingProficiency) > :avg_rating
+      ORDER BY averageTeachingProficiency DESC
     `, [parseInt(rating)]);
     return result.rows;
   }).catch(() => {
