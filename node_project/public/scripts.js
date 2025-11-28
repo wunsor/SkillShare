@@ -228,53 +228,6 @@ async function deleteSkill(skillName) {
     }
 }
 
-// async function getCerts() {
-//     const table = document.getElementById('certificatesTable');
-//     const tbody = table.querySelector('tbody');
-
-//     // Clear any existing rows
-//     tbody.innerHTML = '';
-//     console.log("Fetching certs for userid: ", id);
-
-//     try {
-//         // Fetch certificates for current user ID
-//         const response = await fetch(`/certificates?userID=${id}`, { method: 'GET' });
-//         const responseData = await response.json();
-
-//         if (responseData.data && responseData.data.length > 0) {
-//             responseData.data.forEach(cert => {
-//                 const tr = document.createElement('tr');
-
-//                 const tdID = document.createElement('td');
-//                 tdID.textContent = cert[0]; // CertificateID
-//                 const tdTitle = document.createElement('td');
-//                 tdTitle.textContent = cert[1]; // Title
-//                 const tdDate = document.createElement('td');
-//                 tdDate.textContent = new Date(cert[2]).toLocaleDateString(); // IssuedDate
-
-//                 tr.appendChild(tdID);
-//                 tr.appendChild(tdTitle);
-//                 tr.appendChild(tdDate);
-
-//                 tbody.appendChild(tr);
-//             });
-//             table.classList.remove('hidden'); // show table
-//         } else {
-//             const tr = document.createElement('tr');
-//             const td = document.createElement('td');
-//             td.setAttribute('colspan', 3);
-//             td.textContent = 'No certificates found.';
-//             td.style.textAlign = 'center';
-//             tr.appendChild(td);
-//             tbody.appendChild(tr);
-//             table.classList.remove('hidden'); // show table anyway
-//         }
-//     } catch (err) {
-//         console.error('Error fetching certificates:', err);
-//         alert('Failed to fetch certificates.');
-//     }
-// }
-
 async function getCerts() {
     const table = document.getElementById('certificatesTable');
     const tbody = table.querySelector('tbody');
@@ -779,8 +732,8 @@ document.getElementById('login-user').addEventListener('submit', async (e) => {
             document.getElementById('header').scrollIntoView({ behavior: "smooth", block: "start" });
             document.getElementById("dashboardWelcome").textContent = `Welcome to SkillSwap, ${namee}!`;
 
-            setMode(isTeacher); // set initial dashboard colors
-            renderSkills();
+            setMode(false); // set initial dashboard colors
+            setTimeout(() => renderSkills(), 0);
         } else {
             messageElem.textContent = data.msg || "Login failed!";
             messageElem.style.color = "red";
