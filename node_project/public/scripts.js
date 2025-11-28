@@ -865,7 +865,7 @@ function setMode(isTeacher) {
 
     // Buttons that should follow mode styling
     const buttons = document.querySelectorAll(
-        '#updateButton, #certificatesBtn, #findUserBtn, #findSkillsTaughtBtn, #ratingsUserBtn, #uniqueCategoryBtn, #getTeachersBtn'
+        '#updateBtn, #certificatesBtn, #findUserBtn, #findSkillsTaughtBtn, #ratingsUserBtn, #uniqueCategoryBtn, #getTeachersBtn'
     );
 
     // Certificate filters
@@ -988,6 +988,7 @@ function setMode(isTeacher) {
             mainSection.classList.remove("hidden");
             signupForm.parentElement.classList.remove("hidden");
             loginSection.classList.add("hidden");
+            setMode(false);
             mainSection.scrollIntoView({ behavior: "smooth" });
             signupForm.scrollIntoView({ behavior: "smooth" });
         });
