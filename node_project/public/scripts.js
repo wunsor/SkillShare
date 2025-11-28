@@ -865,7 +865,7 @@ function setMode(isTeacher) {
 
     // Buttons that should follow mode styling
     const buttons = document.querySelectorAll(
-        'button.btn, #updateButton, #certificatesBtn, #findUserBtn, #findSkillsTaughtBtn, #ratingsUserBtn, #uniqueCategoryBtn, #getTeachersBtn'
+        '#updateButton, #certificatesBtn, #findUserBtn, #findSkillsTaughtBtn, #ratingsUserBtn, #uniqueCategoryBtn, #getTeachersBtn'
     );
 
     // Certificate filters
