@@ -22,7 +22,7 @@ CREATE TABLE Users
 (
   UserID       integer PRIMARY KEY,
   Name         varchar(30),
-  PhoneContact integer,
+  PhoneContact integer
 );
 -- Cascade used for both delete and update since we want to keep user data consistent across split tables.
 
