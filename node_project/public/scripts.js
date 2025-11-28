@@ -352,9 +352,9 @@ async function findPerson() {
 
         let teacherView;
         if(currentView == "learner"){
-            teacherView = false;
-        }else{
             teacherView = true;
+        }else{
+            teacherView = false;
         }
         console.log("Fetching specific users with params:", {
         availableDay,
@@ -628,230 +628,6 @@ function renderSkills() {
 // This is needed coz when its hidden and you try to load then it always gives null afterwards
 // so put all event listener creation stuff here pls
 
-document.addEventListener('DOMContentLoaded', () => {
-    // Mode switch – when user toggles, refresh skill list
-document.getElementById("modeSwitch").addEventListener("change", renderSkills);
-
-document.getElementById('login-user').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const messageElem = document.getElementById("createUserMessage");
-    messageElem.textContent = "";
-
-    const loginId = parseInt(document.getElementById('loginId').value, 10);
-    if (!loginId) return;
-
-    try {
-        const response = await fetch(`/login-user?userID=${loginId}`, { method: 'GET' });
-        const data = await response.json();
-
-        if (data.success) {
-            id = data.data.id;
-            namee = data.data.name;
-            teachingSkills = data.data.teachingSkills || {};
-            learningSkills = data.data.learningSkills || {};
-            isTeacher = Object.keys(teachingSkills).length > 0;
-            isLearner = Object.keys(learningSkills).length > 0;
-
-            // Show dashboard
-            document.activeElement.blur();
-            document.getElementById('header').classList.remove('hidden');
-            document.querySelector('.hero').classList.add('hidden');
-            document.getElementById('mainSection').classList.add('hidden');
-            document.getElementById('header').scrollIntoView({ behavior: "smooth", block: "start" });
-            document.getElementById("dashboardWelcome").textContent = `Welcome to SkillSwap, ${namee}!`;
-
-            setMode(isTeacher); // set initial dashboard colors
-            renderSkills();
-        } else {
-            messageElem.textContent = data.msg || "Login failed!";
-            messageElem.style.color = "red";
-        }
-    } catch (err) {
-        console.error('Login error:', err);
-        messageElem.textContent = `Login failed: ${err.message}`;
-        messageElem.style.color = "red";
-    }
-});
-
-    // ----------------------------
-    // Listening
-    // ----------------------------
-    checkDbConnection();
-
-    const createUserForm = document.getElementById("create-user");
-    if (createUserForm) createUserForm.addEventListener("submit", createUser);
-
-    const finishBtn = document.getElementById("finishSignupBtn");
-    if (finishBtn) finishBtn.addEventListener("click", addUserData);
-
-    const certButton = document.getElementById('certificatesBtn');
-    if (certButton) certButton.addEventListener("click", getCerts);
-
-    const findPersonButton = document.getElementById('findUserBtn');
-    if (findPersonButton) findPersonButton.addEventListener("click", findPerson);
-
-    const findSkillsTaughtButton = document.getElementById('findSkillsTaughtBtn');
-    if (findSkillsTaughtButton) findSkillsTaughtButton.addEventListener("click", findSkills);
-
-    const findHigherSkillsButton = document.getElementById('ratingsUserBtn');
-    if (findHigherSkillsButton) findHigherSkillsButton.addEventListener("click", findHigherSkills);
-
-    const findUniqueCategoriesButton = document.getElementById('uniqueCategoryBtn');
-    if (findUniqueCategoriesButton) findUniqueCategoriesButton.addEventListener("click", getUniqueCategories);
-
-    const getTeachersTeachingAllButton = document.getElementById('getTeachersBtn');
-    if (getTeachersTeachingAllButton) getTeachersTeachingAllButton.addEventListener("click", getTeachersTeachingAll);
-
-    const dashboard = document.getElementById('dashboard');
-    const hero = document.querySelector('.hero');
-    const modeSwitch = document.getElementById('modeSwitch');
-    const modeLabel = document.getElementById('modeLabel');
-    const dashboardMessage = document.getElementById('dashboardMessage');
-
-    // ----------------------------
-    // Signup/Login toggle
-    // ----------------------------
-    const showSignupBtn = document.getElementById("showSignupBtn");
-    const showLoginBtn = document.getElementById("showLoginBtn");
-    const signupForm = document.getElementById("create-user");
-    const loginSection = document.getElementById("loginSection");
-    const mainSection = document.getElementById("mainSection");
-    const updateButton = document.getElementById('updateBtn');
-    if (updateButton) updateButton.addEventListener("click", updateName);
-
-// function setMode(isTeacher) {
-//     const header = document.getElementById('header');
-//     const modeLabel = document.getElementById('modeLabel');
-
-//     const certButton = document.getElementById('certificatesBtn');
-//     const dashboardMessage = document.getElementById('dashboardMessage');
-//     const table = document.getElementById('certificatesTable');
-
-//     const findPersonHeading = document.getElementById('findPersonHeading');
-//     const findUserBtn = document.getElementById('findUserBtn');
-//     const findSkillsTaughtBtn = document.getElementById('findSkillsTaughtBtn');
-
-// // if (isTeacher) {
-// //     // Heading text
-// //     if (findPersonHeading) findPersonHeading.textContent = 'Find Learner';
-
-// //     // Button styles
-// //     if (findUserBtn) {
-// //         findUserBtn.style.color = '#ffffff';             // text always white
-// //         findUserBtn.style.backgroundColor = '#b03480';  // darker background
-// //         findUserBtn.style.borderColor = '#d45ca2';      // optional: border accent
-// //         findUserBtn.classList.remove('learner-mode-btn');
-// //         findUserBtn.classList.add('teacher-mode-btn');
-// //     }
-// //     if (findSkillsTaughtBtn) {
-// //         findSkillsTaughtBtn.style.color = '#ffffff';             // text always white
-// //         findSkillsTaughtBtn.style.backgroundColor = '#b03480';  // darker background
-// //         findSkillsTaughtBtn.style.borderColor = '#d45ca2';      // optional: border accent
-// //         findSkillsTaughtBtn.classList.remove('learner-mode-btn');
-// //         findSkillsTaughtBtn.classList.add('teacher-mode-btn');
-// //     }
-// // } else {
-// //     if (findPersonHeading) findPersonHeading.textContent = 'Find Teacher';
-
-// //     // Button styles
-// //     if (findUserBtn) {
-// //         findUserBtn.style.color = '#ffffff';            // text always white
-// //         findUserBtn.style.backgroundColor = '#3a66bf'; // darker background
-// //         findUserBtn.style.borderColor = '#45aac6';     // optional: border accent
-// //         findUserBtn.classList.remove('teacher-mode-btn');
-// //         findUserBtn.classList.add('learner-mode-btn');
-// //     }
-// //     if (findSkillsTaughtBtn) {
-// //         findSkillsTaughtBtn.style.color = '#ffffff';            // text always white
-// //         findSkillsTaughtBtn.style.backgroundColor = '#3a66bf'; // darker background
-// //         findSkillsTaughtBtn.style.borderColor = '#45aac6';     // optional: border accent
-// //         findSkillsTaughtBtn.classList.remove('teacher-mode-btn');
-// //         findSkillsTaughtBtn.classList.add('learner-mode-btn');
-// //     }
-// // }
-
-
-//     // Certificate filters
-//     const filterElements = document.querySelectorAll(
-//         '#certificateFilters select, #certificateFilters input[type="date"]'
-//     );
-
-//     if (table) {
-//         if (isTeacher) {
-//             table.style.backgroundColor = '#ffe6f0'; // light pink
-//             table.style.color = '#6f1831';
-//         } else {
-//             table.style.backgroundColor = '#e6f7ff'; // light blue
-//             table.style.color = '#04506c';
-//         }
-//     }
-//     if (isTeacher) {
-//         const teacherColor = '#d45ca2';
-//         header.style.background = 'linear-gradient(135deg, #d45ca2ff 0%, #6f1831ff 100%)';
-//         if (modeLabel) modeLabel.textContent = 'Teacher Mode';
-//         dashboardMessage.textContent = "You're in Teacher Mode. Toggle to Learner Mode to switch.";
-//         dashboardMessage.style.color = 'white';
-
-//         updateButton.style.color = teacherColor;
-//         updateButton.classList.remove('learner-mode-btn');
-//         updateButton.classList.add('teacher-mode-btn');
-
-//         certButton.style.color = teacherColor;
-//         certButton.classList.remove('learner-mode-btn');
-//         certButton.classList.add('teacher-mode-btn');
-
-//         // Certificate filter elements
-//         filterElements.forEach(el => {
-//             el.style.backgroundColor = '#ffe6f0';
-//             el.style.color = '#6f1831';
-//             el.style.border = '1px solid #d45ca2';
-//         });
-
-//         // Placeholder colors
-//         document.querySelectorAll(
-//             '#teachSkillInput, #learnSkillInput, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName'
-//         ).forEach(el => el.style.setProperty('--placeholder-color', '#d45ca2'));
-
-//     } else {
-//         const learnerColor = '#45aac6';
-//         header.style.background = 'linear-gradient(135deg, #45aac6ff 0%, #6a11cb 100%)';
-//         if (modeLabel) modeLabel.textContent = 'Learner Mode';
-//         dashboardMessage.textContent = "You're in Learner Mode. Toggle to Teacher Mode to switch.";
-//         dashboardMessage.style.color = 'white';
-
-//         updateButton.style.color = learnerColor;
-//         updateButton.classList.remove('teacher-mode-btn');
-//         updateButton.classList.add('learner-mode-btn');
-
-//         certButton.style.color = learnerColor;
-//         certButton.classList.remove('teacher-mode-btn');
-//         certButton.classList.add('learner-mode-btn');
-
-//         // Certificate filter elements
-//         filterElements.forEach(el => {
-//             el.style.backgroundColor = '#e6f7ff';
-//             el.style.color = '#04506c';
-//             el.style.border = '1px solid #45aac6';
-//         });
-
-//         // Placeholder colors
-//         document.querySelectorAll(
-//             '#teachSkillInput, #learnSkillInput, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName'
-//         ).forEach(el => el.style.setProperty('--placeholder-color', '#45aac6'));
-//     }
-
-//     const dateFilters = document.querySelectorAll('.filter-select, .filter-date');
-
-//     dateFilters.forEach(el => {
-//         el.style.backgroundColor = isTeacher
-//             ? 'rgba(255,255,255,0.1)' // darker for teacher mode
-//             : 'rgba(255,255,255,0.1)'; // lighter for learner mode
-//         el.style.color = 'white';
-//         el.style.border = '1px solid rgba(255,255,255,0.5)';
-//     });
-
-
-// }
 function setMode(isTeacher) {
     const header = document.getElementById('header');
     const modeLabel = document.getElementById('modeLabel');
@@ -971,6 +747,96 @@ function setMode(isTeacher) {
 }
 
 
+document.addEventListener('DOMContentLoaded', () => {
+    // Mode switch – when user toggles, refresh skill list
+document.getElementById("modeSwitch").addEventListener("change", renderSkills);
+
+document.getElementById('login-user').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const messageElem = document.getElementById("createUserMessage");
+    messageElem.textContent = "";
+
+    const loginId = parseInt(document.getElementById('loginId').value, 10);
+    if (!loginId) return;
+
+    try {
+        const response = await fetch(`/login-user?userID=${loginId}`, { method: 'GET' });
+        const data = await response.json();
+
+        if (data.success) {
+            id = data.data.id;
+            namee = data.data.name;
+            teachingSkills = data.data.teachingSkills || {};
+            learningSkills = data.data.learningSkills || {};
+            isTeacher = Object.keys(teachingSkills).length > 0;
+            isLearner = Object.keys(learningSkills).length > 0;
+
+            // Show dashboard
+            document.activeElement.blur();
+            document.getElementById('header').classList.remove('hidden');
+            document.querySelector('.hero').classList.add('hidden');
+            document.getElementById('mainSection').classList.add('hidden');
+            document.getElementById('header').scrollIntoView({ behavior: "smooth", block: "start" });
+            document.getElementById("dashboardWelcome").textContent = `Welcome to SkillSwap, ${namee}!`;
+
+            setMode(isTeacher); // set initial dashboard colors
+            renderSkills();
+        } else {
+            messageElem.textContent = data.msg || "Login failed!";
+            messageElem.style.color = "red";
+        }
+    } catch (err) {
+        console.error('Login error:', err);
+        messageElem.textContent = `Login failed: ${err.message}`;
+        messageElem.style.color = "red";
+    }
+});
+
+    // ----------------------------
+    // Listening
+    // ----------------------------
+    checkDbConnection();
+
+    const createUserForm = document.getElementById("create-user");
+    if (createUserForm) createUserForm.addEventListener("submit", createUser);
+
+    const finishBtn = document.getElementById("finishSignupBtn");
+    if (finishBtn) finishBtn.addEventListener("click", addUserData);
+
+    const certButton = document.getElementById('certificatesBtn');
+    if (certButton) certButton.addEventListener("click", getCerts);
+
+    const findPersonButton = document.getElementById('findUserBtn');
+    if (findPersonButton) findPersonButton.addEventListener("click", findPerson);
+
+    const findSkillsTaughtButton = document.getElementById('findSkillsTaughtBtn');
+    if (findSkillsTaughtButton) findSkillsTaughtButton.addEventListener("click", findSkills);
+
+    const findHigherSkillsButton = document.getElementById('ratingsUserBtn');
+    if (findHigherSkillsButton) findHigherSkillsButton.addEventListener("click", findHigherSkills);
+
+    const findUniqueCategoriesButton = document.getElementById('uniqueCategoryBtn');
+    if (findUniqueCategoriesButton) findUniqueCategoriesButton.addEventListener("click", getUniqueCategories);
+
+    const getTeachersTeachingAllButton = document.getElementById('getTeachersBtn');
+    if (getTeachersTeachingAllButton) getTeachersTeachingAllButton.addEventListener("click", getTeachersTeachingAll);
+
+    const dashboard = document.getElementById('dashboard');
+    const hero = document.querySelector('.hero');
+    const modeSwitch = document.getElementById('modeSwitch');
+    const modeLabel = document.getElementById('modeLabel');
+    const dashboardMessage = document.getElementById('dashboardMessage');
+
+    // ----------------------------
+    // Signup/Login toggle
+    // ----------------------------
+    const showSignupBtn = document.getElementById("showSignupBtn");
+    const showLoginBtn = document.getElementById("showLoginBtn");
+    const signupForm = document.getElementById("create-user");
+    const loginSection = document.getElementById("loginSection");
+    const mainSection = document.getElementById("mainSection");
+    const updateButton = document.getElementById('updateBtn');
+    if (updateButton) updateButton.addEventListener("click", updateName);
     setMode(false);
     renderSkills();
 
