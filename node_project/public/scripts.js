@@ -350,8 +350,8 @@ async function findPerson() {
 
     try {
         // Fetch skills taught
-        const availableDay = document.getElementById('availablePersonDays').value;
-        const skillName = document.getElementById('skillNamePerson').value;
+        const availableDay = document.getElementById('findSkillDay').value;
+        const skillName = document.getElementById('findSkillName').value;
         let teacherView;
         if(currentView == "learner"){
             teacherView = false;
