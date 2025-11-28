@@ -4,11 +4,11 @@ const { withOracleDB } = require("../../db");
 async function getSkillsWithHigherAverageRating(rating) {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(`
-      SELECT SkillName, AVG(TeachingProficiency)
+      SELECT SkillName, AVG(TeachingProficiency) averageTeachingProficiency
       FROM Teaches
       GROUP BY SkillName
-      HAVING AVG(TeachingProficiency) > :avg_rating;
-    `, [rating]);
+      HAVING AVG(TeachingProficiency) > :avg_rating
+    `, [parseInt(rating)]);
     return result.rows;
   }).catch(() => {
     return [];
