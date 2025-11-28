@@ -333,7 +333,12 @@ async function findPerson() {
             const tr = document.createElement('tr');
             const td = document.createElement('td');
             td.setAttribute('colspan', 3);
-            td.textContent = 'No teachers found.';
+            if(currentView == "learner"){
+                td.textContent = 'No teachers found.';
+            }else{
+                td.textContent = 'No learners found.';
+            }
+            
             td.style.textAlign = 'center';
             tr.appendChild(td);
             tbody.appendChild(tr);
