@@ -8,7 +8,7 @@ async function updateUserName(oldName, newName, newPhone) {
        SET Name         = :newName,
            PhoneContact = :newPhone
        WHERE Name = :oldName`,
-      [newName, newPhone, oldName],
+      [newName, parseInt(newPhone), oldName],
       { autoCommit: true },
     );
 
