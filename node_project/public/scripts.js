@@ -174,9 +174,7 @@ async function updateName(event) {
         newPhone: newPhoneValue,
 
     };
-
     console.log("JSON payload:", JSON.stringify(payload, null, 2));
-    return;
     const response = await fetch('/update-user-name', {
         method: 'PUT',
         headers: {
@@ -299,7 +297,6 @@ async function getCerts() {
         if (operator) queryParams.append('operator', operator);
 
         console.log("Fetching certificates with filters:", queryParams.toString());
-        return;
 
         const response = await fetch(`/certificates?${queryParams.toString()}`, { method: 'GET' });
         const responseData = await response.json();
