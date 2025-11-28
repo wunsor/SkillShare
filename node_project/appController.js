@@ -88,8 +88,8 @@ router.get("/login-user", async (req, res) => {
 
 // query 2: update
 router.put("/update-user-name", async (req, res) => {
-  const { oldName, newName } = req.body;
-  const updateResult = await appService.updateUserName(oldName, newName);
+  const { oldName, newName, newPhone } = req.body;
+  const updateResult = await appService.updateUserName(oldName, newName, newPhone);
   if (updateResult) {
     res.json({ success: true });
   } else {
