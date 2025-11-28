@@ -5,9 +5,8 @@ async function fetchUserByID(userID) {
     return await withOracleDB(async (connection) => {
         // Get basic info
         const userResult = await connection.execute(
-            `SELECT u.UserID, c.Name
+            `SELECT u.UserID, u.Name
              FROM Users u
-             JOIN ContactNames c ON u.PhoneContact = c.PhoneContact
              WHERE u.UserID = :id`,
             { id: userID }
         );

@@ -4,27 +4,12 @@ const { withOracleDB } = require("../../db");
 async function insertUserWithContactAndLanguage(id, name, phone, language) {
   return await withOracleDB(async (connection) => {
     try {
-      // Insert into ContactNames
-      try {
-        const contactRes = await connection.execute(
-          `INSERT INTO ContactNames (PhoneContact, Name)
-           VALUES (:phone, :name)`,
-          { phone, name },
-        );
-
-        if (!contactRes.rowsAffected || contactRes.rowsAffected === 0) {
-          throw new Error("No rows inserted into ContactNames");
-        }
-      } catch (err) {
-        throw new Error(`Failed to insert into ContactNames: ${err.message}`);
-      }
-
       // Insert into Users
       try {
         const userRes = await connection.execute(
-          `INSERT INTO Users (UserID, PhoneContact)
-           VALUES (:id, :phone)`,
-          { id, phone },
+          `INSERT INTO Users (UserID, Name, PhoneContact)
+           VALUES (:id, :name, :phone)`,
+          { id, name, phone },
         );
 
         if (!userRes.rowsAffected || userRes.rowsAffected === 0) {
