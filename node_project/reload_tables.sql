@@ -1305,4 +1305,4 @@ VALUES (4, 'Thu', 'PST', 4);
 INSERT INTO IsAvailable (AvailableSlot, AvailableDay, Timezone, UserID)
 VALUES (5, 'Fri', 'PST', 5);
 
-
+COMMIT;

@@ -6,7 +6,7 @@ async function updateUserName(oldName, newName, newPhone) {
     const result = await connection.execute(
       `UPDATE Users
        SET Name         = :newName,
-           PhoneContact = :oldPhone
+           PhoneContact = :newPhone
        WHERE Name = :oldName`,
       [newName, newPhone, oldName],
       { autoCommit: true },
