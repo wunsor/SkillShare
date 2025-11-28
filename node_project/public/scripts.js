@@ -350,8 +350,9 @@ async function findPerson() {
 
     try {
         // Fetch skills taught
-        const availableDay = document.getElementById('findSkillDay').value;
+        const availableDay = document.getElementById('findSkillDay').value.substring(0, 3);
         const skillName = document.getElementById('findSkillName').value;
+
         let teacherView;
         if(currentView == "learner"){
             teacherView = false;
@@ -363,8 +364,7 @@ async function findPerson() {
         skillName,
         userType: teacherView
     });
-    return;
-        const response = await fetch(`/selected-users?availableDay=${availableDay}&skillName=${skillName}&userType=${teacherView}`, { method: 'GET' });
+        const response = await fetch(`/selected-users?availableDay=${availableDay}&skillName=${skillName}&booleanIsTeacher=${teacherView}`, { method: 'GET' });
         const responseData = await response.json();
 
         if (responseData.data && responseData.data.length > 0) {
