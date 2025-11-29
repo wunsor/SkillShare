@@ -1,13 +1,14 @@
 const oracledb = require("oracledb");
 const { withOracleDB } = require("../../db");
 
-async function updateUserName(oldName, newName) {
+async function updateUserName(oldName, newName, newPhone) {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
-      ` UPDATE ContactNames
-        SET name = :newName
-        where name = :oldName`,
-      [newName, oldName],
+      `UPDATE Users
+       SET Name         = :newName,
+           PhoneContact = :newPhone
+       WHERE Name = :oldName`,
+      [newName, parseInt(newPhone), oldName],
       { autoCommit: true },
     );
 

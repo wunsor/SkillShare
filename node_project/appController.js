@@ -72,10 +72,24 @@ router.post("/user-data", async (req, res) => {
 });
 
 
+// Fetch user info for login
+router.get("/login-user", async (req, res) => {
+  const userID = parseInt(req.query.userID, 10);
+  if (!userID) return res.status(400).json({ success: false, msg: "UserID required" });
+  try {
+    const userData = await appService.fetchUserByID(userID);
+    if (!userData) return res.status(404).json({ success: false, msg: "User not found" });
+    return res.json({ success: true, data: userData });
+  } catch (err) {
+    console.error("Login fetch error:", err);
+    return res.status(500).json({ success: false, msg: "Server error" });
+  }
+});
+
 // query 2: update
 router.put("/update-user-name", async (req, res) => {
-  const { oldName, newName } = req.body;
-  const updateResult = await appService.updateUserName(oldName, newName);
+  const { oldName, newName, newPhone } = req.body;
+  const updateResult = await appService.updateUserName(oldName, newName, newPhone);
   if (updateResult) {
     res.json({ success: true });
   } else {
@@ -97,11 +111,17 @@ router.delete("/delete-skill", async (req, res) => {
 
 // query 4: selection
 router.get("/certificates", async (req, res) => {
+  console.log(req.query);
   const {
     userID,
+    date1,
+    comp1,
+    date2,
+    comp2,
+    operator
   } = req.query;
 
-  const tableContent = await appService.getCertificates(userID);
+  const tableContent = await appService.getCertificates(userID, date1, comp1, date2, comp2, operator);
   res.json({ data: tableContent });
 });
 

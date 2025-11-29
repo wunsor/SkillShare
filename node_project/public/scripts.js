@@ -39,6 +39,7 @@ let learningSkills = {};
 // };
 let isTeacher;
 let isLearner;
+let currentView = "learner";
 
 // Inserts new records into the demotable.
 async function createUser(event) {
@@ -143,6 +144,7 @@ async function createUser(event) {
                 document.getElementById('header').classList.remove('hidden'); // unhide dashboard
                 document.querySelector('.hero').classList.add('hidden');      // hide hero
                 document.getElementById('mainSection').classList.add('hidden'); // hide signup section
+                document.getElementById('header').scrollIntoView({ behavior: "smooth", block: "start" });
                 const welcomeElem = document.getElementById("dashboardWelcome");
                 if (welcomeElem) {
                     welcomeElem.textContent = `Welcome to SkillSwap, ${namee}!`;
@@ -163,15 +165,16 @@ async function createUser(event) {
 // Updates names in the demotable.
 async function updateName(event) {
     event.preventDefault();
-    const oldNameValue = document.getElementById('updateOldName').value;
+    const newPhoneValue = document.getElementById('updateNewPhone').value;
     const newNameValue = document.getElementById('updateNewName').value;
-
+    const oldNameValue = namee;
     let payload = {
-            oldName: oldNameValue,
-            newName: newNameValue
+        oldName: oldNameValue,
+        newName: newNameValue,
+        newPhone: newPhoneValue,
+
     };
     console.log("JSON payload:", JSON.stringify(payload, null, 2));
-
     const response = await fetch('/update-user-name', {
         method: 'PUT',
         headers: {
@@ -191,24 +194,6 @@ async function updateName(event) {
         }
     } else {
         messageElement.textContent = "Error updating name!";
-    }
-}
-
-// Counts rows in the demotable.
-// Modify the function accordingly if using different aggregate functions or procedures.
-async function countDemotable() {
-    const response = await fetch("/count-demotable", {
-        method: 'GET'
-    });
-
-    const responseData = await response.json();
-    const messageElement = document.getElementById('countResultMsg');
-
-    if (responseData.success) {
-        const tupleCount = responseData.count;
-        messageElement.textContent = `The number of tuples in demotable: ${tupleCount}`;
-    } else {
-        alert("Error in count demotable!");
     }
 }
 
@@ -243,34 +228,310 @@ async function deleteSkill(skillName) {
     }
 }
 
+async function getCerts() {
+    const table = document.getElementById('certificatesTable');
+    const tbody = table.querySelector('tbody');
+    tbody.innerHTML = ''; // clear old results
+
+    // Read filter values
+    const comp1 = document.getElementById('dateFilter1Comparator').value;
+    const date1 = document.getElementById('dateFilter1Value').value;
+    const operator = document.getElementById('dateLogicOperator').value; // AND / OR
+    const comp2 = document.getElementById('dateFilter2Comparator').value;
+    const date2 = document.getElementById('dateFilter2Value').value;
+
+    try {
+        // Build query params for the backend
+        const queryParams = new URLSearchParams({ userID: id });
+        if (date1) queryParams.append('date1', date1);
+        if (comp1) queryParams.append('comp1', comp1);
+        if (date2) queryParams.append('date2', date2);
+        if (comp2) queryParams.append('comp2', comp2);
+        if (operator) queryParams.append('operator', operator);
+
+        console.log("Fetching certificates with filters:", queryParams.toString());
+
+        const response = await fetch(`/certificates?${queryParams.toString()}`, { method: 'GET' });
+        const responseData = await response.json();
+
+        if (responseData.data && responseData.data.length > 0) {
+            responseData.data.forEach(cert => {
+                const tr = document.createElement('tr');
+
+                const tdID = document.createElement('td');
+                tdID.textContent = cert[0]; // CertificateID
+                const tdTitle = document.createElement('td');
+                tdTitle.textContent = cert[1]; // Title
+                const tdDate = document.createElement('td');
+                tdDate.textContent = new Date(cert[2]).toLocaleDateString(); // IssuedDate
+
+                tr.appendChild(tdID);
+                tr.appendChild(tdTitle);
+                tr.appendChild(tdDate);
+
+                tbody.appendChild(tr);
+            });
+            table.classList.remove('hidden'); // show table
+        } else {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.setAttribute('colspan', 3);
+            td.style.textAlign = 'center';
+            td.textContent = 'No certificates found.';
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            table.classList.remove('hidden'); // show table anyway
+        }
+    } catch (err) {
+        console.error('Error fetching certificates:', err);
+        alert('Failed to fetch certificates.');
+    }
+}
+
 
 // Finds a person who teaches a skill
 async function findPerson() {
-    const availableDay = document.getElementById('availablePersonDays').value;
-    const skillName = document.getElementById('skillNamePerson').value;
-    const isTeacher = document.getElementById('booleanIsTeacherPerson').value;
-    const response = await fetch("/selected-users", {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            availableDay: availableDay,
-            skillName: skillName,
-            booleanIsTeacher: isTeacher
-        })
+    const table = document.getElementById('findUsersTable');
+    const tbody = table.querySelector('tbody');
+
+    // Clear any existing rows
+    tbody.innerHTML = '';
+    console.log("Fetching specific users: ");
+
+    try {
+        // Fetch skills taught
+        const availableDay = document.getElementById('findSkillDay').value.substring(0, 3);
+        const skillName = document.getElementById('findSkillName').value;
+
+        let teacherView;
+        if(currentView == "learner"){
+            teacherView = true;
+        }else{
+            teacherView = false;
+        }
+        console.log("Fetching specific users with params:", {
+        availableDay,
+        skillName,
+        userType: teacherView
     });
+        const response = await fetch(`/selected-users?availableDay=${availableDay}&skillName=${skillName}&booleanIsTeacher=${teacherView}`, { method: 'GET' });
+        const responseData = await response.json();
 
-    const responseData = await response.json();
-    const messageElement = document.getElementById('deleteResultMsg');
+        if (responseData.data && responseData.data.length > 0) {
+            responseData.data.forEach(cert => {
+                const tr = document.createElement('tr');
 
-    if (responseData.success) {
-        const tupleCount = responseData.count;
-        messageElement.textContent = `Found`;
-    } else {
-        alert("Error in find!");
+                const tdName = document.createElement('td');
+                tdName.textContent = cert[0]; // Teacher Name
+
+                tr.appendChild(tdName);
+
+                tbody.appendChild(tr);
+            });
+            table.classList.remove('hidden'); // show table
+        } else {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.setAttribute('colspan', 3);
+            if(currentView == "learner"){
+                td.textContent = 'No teachers found.';
+            }else{
+                td.textContent = 'No learners found.';
+            }
+            
+            td.style.textAlign = 'center';
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            table.classList.remove('hidden'); // show table anyway
+        }
+    } catch (err) {
+        console.error('Error fetching teacheres:', err);
+        alert('Failed to fetch teachers.');
     }
 }
+
+
+//Finds skills taught
+async function findSkills() {
+    const table = document.getElementById('findSkillsTaughtTable');
+    const tbody = table.querySelector('tbody');
+
+    // Clear any existing rows
+    tbody.innerHTML = '';
+    console.log("Fetching skills count table: ");
+
+    try {
+        // Fetch skills taught
+        const response = await fetch(`/get-users-by-skills`, { method: 'GET' });
+        const responseData = await response.json();
+
+        if (responseData.data && responseData.data.length > 0) {
+            responseData.data.forEach(cert => {
+                const tr = document.createElement('tr');
+
+                const tdName = document.createElement('td');
+                tdName.textContent = cert[0]; // Skill Name
+                const tdNumber = document.createElement('td');
+                tdNumber.textContent = cert[1]; // Number of People Teaching
+
+                tr.appendChild(tdName);
+                tr.appendChild(tdNumber);
+
+                tbody.appendChild(tr);
+            });
+            table.classList.remove('hidden'); // show table
+        } else {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.setAttribute('colspan', 3);
+            td.textContent = 'No skill counts found.';
+            td.style.textAlign = 'center';
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            table.classList.remove('hidden'); // show table anyway
+        }
+    } catch (err) {
+        console.error('Error fetching skill counts:', err);
+        alert('Failed to fetch skill counts.');
+    }
+}
+
+//Finds skills with higher rating
+// TODO: figure out bug
+
+async function findHigherSkills() {
+    const table = document.getElementById('findRatingsTable');
+    const tbody = table.querySelector('tbody');
+
+    // Clear any existing rows
+    tbody.innerHTML = '';
+    console.log("Fetching ratings table: ");
+
+    try {
+        // Fetch average ratings
+        const rating = document.getElementById("findRating").value;
+        const response = await fetch(`/get-skills-with-higher-average-rating?rating=${rating}`, { method: 'GET' });
+        const responseData = await response.json();
+
+        if (responseData.data && responseData.data.length > 0) {
+            responseData.data.forEach(cert => {
+                const tr = document.createElement('tr');
+
+                const tdName = document.createElement('td');
+                tdName.textContent = cert[0]; // Skill Name
+                const tdProficiency = document.createElement('td');
+                tdProficiency.textContent = cert[1].toPrecision(2); // Average Proficiency
+
+                tr.appendChild(tdName);
+                tr.appendChild(tdProficiency);
+
+                tbody.appendChild(tr);
+            });
+            table.classList.remove('hidden'); // show table
+        } else {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.setAttribute('colspan', 3);
+            td.textContent = 'No skill counts found.';
+            td.style.textAlign = 'center';
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            table.classList.remove('hidden'); // show table anyway
+        }
+    } catch (err) {
+        console.error('Error fetching average ratings:', err);
+        alert('Failed to fetch average ratings.');
+    }
+}
+
+//Gets most unique category
+// TODO: fix bug why it not display?
+
+async function getUniqueCategories() {
+    const table = document.getElementById('uniqueCategoryTable');
+    const tbody = table.querySelector('tbody');
+
+    // Clear any existing rows
+    tbody.innerHTML = '';
+    console.log("Fetching unique categories table: ");
+
+    try {
+        // Fetch categories
+        const response = await fetch(`/get-category-with-most-unique-skills`, { method: 'GET' });
+        const responseData = await response.json();
+
+        if (responseData.data && responseData.data.length > 0) {
+            responseData.data.forEach(cert => {
+                const tr = document.createElement('tr');
+
+                const tdName = document.createElement('td');
+                tdName.textContent = cert[0]; // Category Name
+
+                tr.appendChild(tdName);
+
+                tbody.appendChild(tr);
+            });
+            table.classList.remove('hidden'); // show table
+        } else {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.setAttribute('colspan', 3);
+            td.textContent = 'No category found.';
+            td.style.textAlign = 'center';
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            table.classList.remove('hidden'); // show table anyway
+        }
+    } catch (err) {
+        console.error('Error fetching unique category:', err);
+        alert('Failed to fetch unique category.');
+    }
+}
+
+//Gets teachers who teach all skills
+// TODO
+
+async function getTeachersTeachingAll() {
+    const table = document.getElementById('getTeachersTable');
+    const tbody = table.querySelector('tbody');
+
+    // Clear any existing rows
+    tbody.innerHTML = '';
+    console.log("Fetching teachers teaching all table: ");
+
+    try {
+        // Fetch categories
+        const response = await fetch(`/teachers-who-teach-all`, { method: 'GET' });
+        const responseData = await response.json();
+
+        if (responseData.data && responseData.data.length > 0) {
+            responseData.data.forEach(cert => {
+                const tr = document.createElement('tr');
+
+                const tdName = document.createElement('td');
+                tdName.textContent = cert[0]; // teacher's names
+
+                tr.appendChild(tdName);
+
+                tbody.appendChild(tr);
+            });
+            table.classList.remove('hidden'); // show table
+        } else {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.setAttribute('colspan', 3);
+            td.textContent = 'No teachers found.';
+            td.style.textAlign = 'center';
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            table.classList.remove('hidden'); // show table anyway
+        }
+    } catch (err) {
+        console.error('Error fetching teachers teaching all:', err);
+        alert('Failed to fetch teachers teaching all.');
+    }
+}
+
 // Render skills based on learner/teacher mode
 function renderSkills() {
     const listElem = document.getElementById("displaySkillsList");
@@ -280,14 +541,29 @@ function renderSkills() {
 
     // Determine which set to show
     const inTeacherMode = document.getElementById("modeSwitch").checked;
+    const modeSwitch = document.getElementById("modeSwitch");
+
+    // 🔥 Ensure body theme always matches toggle state
+    if (modeSwitch.checked) {
+        document.body.classList.add("teacher-mode");
+        document.body.classList.remove("learner-mode");
+    } else {
+        document.body.classList.add("learner-mode");
+        document.body.classList.remove("teacher-mode");
+    }
+
     let dict = inTeacherMode ? teachingSkills : learningSkills;
 
     if (!dict || Object.keys(dict).length === 0) {
-        msgElem.textContent = inTeacherMode
-            ? "You are not teaching any skills."
-            : "You are not learning any skills.";
-        return;
-    }
+    msgElem.textContent = inTeacherMode
+        ? "You are not teaching any skills."
+        : "You are not learning any skills.";
+
+    // Faded white text
+    msgElem.style.color = "rgba(255, 255, 255, 0.7)";
+
+    return;
+}
 
     msgElem.textContent = "";
 
@@ -307,20 +583,306 @@ function renderSkills() {
     });
 }
 
+async function handleProjectionClick() {
+    const checkboxes = document.querySelectorAll("#projectionCheckboxes input[type='checkbox']");
+    const selectedColumns = [];
+    const columnFlags = {};
+
+    // Build selected columns + include/exclude flags
+    checkboxes.forEach(cb => {
+        const col = cb.value;
+        if (cb.checked) selectedColumns.push(col);
+        columnFlags[col] = cb.checked ? "1" : "0";
+    });
+
+    if (selectedColumns.length === 0) {
+        alert("Please select at least one column.");
+        return;
+    }
+
+    const userID = window.currentUserID || 1;
+
+    // Build query
+    const query = new URLSearchParams({
+        userID,
+        meetingID: columnFlags["MEETINGID"],
+        meetingTime: columnFlags["MEETINGTIME"],
+        locationName: columnFlags["LOCATIONNAME"],
+        partnerName: columnFlags["PARTNERNAME"],
+        partnerContact: columnFlags["PARTNERCONTACT"]
+    }).toString();
+
+    console.log("Requesting → /view-pairing-info?" + query);
+
+    // Fetch from backend
+    const response = await fetch(`/view-pairing-info?${query}`);
+    const json = await response.json();
+    const data = json.data || [];
+
+    // Render table
+    const table = document.getElementById("projectionTable");
+    const thead = document.getElementById("projectionHeaderRow");
+    const tbody = document.getElementById("projectionBody");
+
+    thead.innerHTML = "";
+    tbody.innerHTML = "";
+
+    // Header row
+    selectedColumns.forEach(col => {
+        const th = document.createElement("th");
+        th.textContent = col;
+        thead.appendChild(th);
+    });
+
+    // Rows
+    data.forEach(row => {
+        const tr = document.createElement("tr");
+        selectedColumns.forEach(col => {
+            const td = document.createElement("td");
+            td.textContent = row[col];
+            tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+    });
+
+    table.classList.remove("hidden");
+}
+
+
 
 // This is needed coz when its hidden and you try to load then it always gives null afterwards
 // so put all event listener creation stuff here pls
 
+function setMode(isTeacher) {
+    const header = document.getElementById('header');
+    const modeLabel = document.getElementById('modeLabel');
+    const dashboardMessage = document.getElementById('dashboardMessage');
+
+    // Heading that changes text
+    const findPersonHeading = document.getElementById('findPersonHeading');
+
+    // Buttons that should follow mode styling
+    const buttons = document.querySelectorAll(
+        '#findProjectionBtn, #updateBtn, #certificatesBtn, #findUserBtn, #findSkillsTaughtBtn, #ratingsUserBtn, #uniqueCategoryBtn, #getTeachersBtn'
+    );
+
+    // Certificate filters
+    const filterElements = document.querySelectorAll(
+        '#certificateFilters select, #certificateFilters input[type="date"]'
+    );
+
+    const table = document.getElementById('certificatesTable');
+
+    // Update heading text
+    if (findPersonHeading) {
+        findPersonHeading.textContent = isTeacher ? 'Find Learner' : 'Find Teacher';
+    }
+
+    // Style buttons
+    buttons.forEach(btn => {
+        const inRightPanel = btn.closest('.right-panel') !== null;
+
+        if (isTeacher) {
+            let bgColor = '#b03480';
+            let borderColor = '#d45ca2';
+            if (inRightPanel) {
+                bgColor = '#9b2b6d'; // slightly darker for right panel
+                borderColor = '#c24497';
+            }
+
+            btn.style.color = '#ffffff';
+            btn.style.backgroundColor = bgColor;
+            btn.style.borderColor = borderColor;
+            btn.classList.remove('learner-mode-btn');
+            btn.classList.add('teacher-mode-btn');
+
+        } else {
+            let bgColor = '#3a66bf';
+            let borderColor = '#45aac6';
+            if (inRightPanel) {
+                bgColor = '#3c2fc1'; // slightly darker for right panel
+                borderColor = '#3d8aa0';
+            }
+
+            btn.style.color = '#ffffff';
+            btn.style.backgroundColor = bgColor;
+            btn.style.borderColor = borderColor;
+            btn.classList.remove('teacher-mode-btn');
+            btn.classList.add('learner-mode-btn');
+        }
+    });
+
+    // Header, mode label, and dashboard message
+    if (isTeacher) {
+        header.style.background = 'linear-gradient(135deg, #d45ca2ff 0%, #6f1831ff 100%)';
+        if (modeLabel) modeLabel.textContent = 'Teacher Mode';
+        if (dashboardMessage) {
+            dashboardMessage.textContent = "You're in Teacher Mode. Toggle to Learner Mode to switch.";
+            dashboardMessage.style.color = 'white';
+        }
+
+        // Certificate filter elements
+        filterElements.forEach(el => {
+            el.style.backgroundColor = '#ffe6f0';
+            el.style.color = '#6f1831';
+            el.style.border = '1px solid #d45ca2';
+        });
+
+        if (table) {
+            table.style.backgroundColor = '#ffe6f0';
+            table.style.color = '#6f1831';
+        }
+
+        document.querySelectorAll(
+            '#teachSkillInput, #learnSkillInput, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName'
+        ).forEach(el => el.style.setProperty('--placeholder-color', '#d45ca2'));
+
+    } else {
+        header.style.background = 'linear-gradient(135deg, #45aac6ff 0%, #6a11cb 100%)';
+        if (modeLabel) modeLabel.textContent = 'Learner Mode';
+        if (dashboardMessage) {
+            dashboardMessage.textContent = "You're in Learner Mode. Toggle to Teacher Mode to switch.";
+            dashboardMessage.style.color = 'white';
+        }
+
+        // Certificate filter elements
+        filterElements.forEach(el => {
+            el.style.backgroundColor = '#e6f7ff';
+            el.style.color = '#04506c';
+            el.style.border = '1px solid #45aac6';
+        });
+
+        if (table) {
+            table.style.backgroundColor = '#e6f7ff';
+            table.style.color = '#04506c';
+        }
+
+        document.querySelectorAll(
+            '#teachSkillInput, #learnSkillInput, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName'
+        ).forEach(el => el.style.setProperty('--placeholder-color', '#45aac6'));
+    }
+
+    // Date filter dropdowns
+    const dateFilters = document.querySelectorAll('.filter-select, .filter-date');
+    dateFilters.forEach(el => {
+        el.style.backgroundColor = 'rgba(255,255,255,0.1)';
+        el.style.color = 'white';
+        el.style.border = '1px solid rgba(255,255,255,0.5)';
+    });
+}
+
+
 document.addEventListener('DOMContentLoaded', () => {
+
+// Toggle dropdown
+document.getElementById("projectionSelectBox").addEventListener("click", function () {
+    const box = document.getElementById("projectionCheckboxes");
+    box.classList.toggle("hidden");
+});
+
+// Entry button
+document.getElementById("findProjectionBtn").addEventListener("click", async () => {
+    const checkboxes = document.querySelectorAll("#projectionCheckboxes input[type='checkbox']");
+    
+    const selected = [];
+    checkboxes.forEach(cb => {
+        if (cb.checked) selected.push(cb.value);
+    });
+
+    if (selected.length === 0) {
+        alert("Please select at least one column.");
+        return;
+    }
+
+    // Fetch projection from backend
+    const resp = await fetch("/projection", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ columns: selected })
+    });
+
+    const data = await resp.json();
+
+    const table = document.getElementById("projectionTable");
+    const thead = document.getElementById("projectionHeaderRow");
+    const tbody = document.getElementById("projectionBody");
+
+    // Clear existing table
+    thead.innerHTML = "";
+    tbody.innerHTML = "";
+
+    // Create headers
+    selected.forEach(col => {
+        const th = document.createElement("th");
+        th.textContent = col;
+        thead.appendChild(th);
+    });
+
+    // Create rows
+    data.forEach(row => {
+        const tr = document.createElement("tr");
+        selected.forEach(col => {
+            const td = document.createElement("td");
+            td.textContent = row[col];
+            tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+    });
+
+    table.classList.remove("hidden");
+});
+
+
     // Mode switch – when user toggles, refresh skill list
 document.getElementById("modeSwitch").addEventListener("change", renderSkills);
+
+document.getElementById('login-user').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const messageElem = document.getElementById("createUserMessage");
+    messageElem.textContent = "";
+
+    const loginId = parseInt(document.getElementById('loginId').value, 10);
+    if (!loginId) return;
+
+    try {
+        const response = await fetch(`/login-user?userID=${loginId}`, { method: 'GET' });
+        const data = await response.json();
+
+        if (data.success) {
+            id = data.data.id;
+            namee = data.data.name;
+            teachingSkills = data.data.teachingSkills || {};
+            learningSkills = data.data.learningSkills || {};
+            isTeacher = Object.keys(teachingSkills).length > 0;
+            isLearner = Object.keys(learningSkills).length > 0;
+
+            // Show dashboard
+            document.activeElement.blur();
+            document.getElementById('header').classList.remove('hidden');
+            document.querySelector('.hero').classList.add('hidden');
+            document.getElementById('mainSection').classList.add('hidden');
+            document.getElementById('header').scrollIntoView({ behavior: "smooth", block: "start" });
+            document.getElementById("dashboardWelcome").textContent = `Welcome to SkillSwap, ${namee}!`;
+
+            setMode(false); // set initial dashboard colors
+            setTimeout(() => renderSkills(), 0);
+        } else {
+            messageElem.textContent = data.msg || "Login failed!";
+            messageElem.style.color = "red";
+        }
+    } catch (err) {
+        console.error('Login error:', err);
+        messageElem.textContent = `Login failed: ${err.message}`;
+        messageElem.style.color = "red";
+    }
+});
+
     // ----------------------------
     // Listening
     // ----------------------------
     checkDbConnection();
-
-    const resetBtn = document.getElementById("resetDemotable");
-    if (resetBtn) resetBtn.addEventListener("click", resetDemotable);
+    const getProjection = document.getElementById("findProjectionBtn");
+    if (getProjection) getProjection.addEventListener("click", handleProjectionClick);
 
     const createUserForm = document.getElementById("create-user");
     if (createUserForm) createUserForm.addEventListener("submit", createUser);
@@ -328,14 +890,23 @@ document.getElementById("modeSwitch").addEventListener("change", renderSkills);
     const finishBtn = document.getElementById("finishSignupBtn");
     if (finishBtn) finishBtn.addEventListener("click", addUserData);
 
-    const deleteSkillForm = document.getElementById("deleteSkill");
-    if (deleteSkillForm) deleteSkillForm.addEventListener("submit", deleteSkill);
+    const certButton = document.getElementById('certificatesBtn');
+    if (certButton) certButton.addEventListener("click", getCerts);
 
-    const findPersonForm = document.getElementById("findPerson");
-    if (findPersonForm) findPersonForm.addEventListener("submit", findPerson);
+    const findPersonButton = document.getElementById('findUserBtn');
+    if (findPersonButton) findPersonButton.addEventListener("click", findPerson);
 
-    const countBtn = document.getElementById("countDemotable");
-    if (countBtn) countBtn.addEventListener("click", countDemotable);
+    const findSkillsTaughtButton = document.getElementById('findSkillsTaughtBtn');
+    if (findSkillsTaughtButton) findSkillsTaughtButton.addEventListener("click", findSkills);
+
+    const findHigherSkillsButton = document.getElementById('ratingsUserBtn');
+    if (findHigherSkillsButton) findHigherSkillsButton.addEventListener("click", findHigherSkills);
+
+    const findUniqueCategoriesButton = document.getElementById('uniqueCategoryBtn');
+    if (findUniqueCategoriesButton) findUniqueCategoriesButton.addEventListener("click", getUniqueCategories);
+
+    const getTeachersTeachingAllButton = document.getElementById('getTeachersBtn');
+    if (getTeachersTeachingAllButton) getTeachersTeachingAllButton.addEventListener("click", getTeachersTeachingAll);
 
     const dashboard = document.getElementById('dashboard');
     const hero = document.querySelector('.hero');
@@ -353,74 +924,12 @@ document.getElementById("modeSwitch").addEventListener("change", renderSkills);
     const mainSection = document.getElementById("mainSection");
     const updateButton = document.getElementById('updateBtn');
     if (updateButton) updateButton.addEventListener("click", updateName);
-
-function setMode(isTeacher) {
-    const header = document.getElementById('header');
-    const modeLabel = document.getElementById('modeLabel'); // make sure this exists
-    
-    const certButton = document.getElementById('certificatesBtn');
-    const dashboardMessage = document.getElementById('dashboardMessage');
-
-    if (isTeacher) {
-        const teacherColor = '#d45ca2';
-        // Header gradient
-        header.style.background = 'linear-gradient(135deg, #d45ca2ff 0%, #6f1831ff 100%)';
-        
-        // Mode label text
-        if (modeLabel) modeLabel.textContent = 'Teacher Mode';
-
-        // Dashboard message under toggle
-        dashboardMessage.textContent = "You're in Teacher Mode. Toggle to Learner Mode to switch.";
-        dashboardMessage.style.color = 'white';
-        dashboardMessage.style.display = 'block'; // force visibility
-
-        // Update button color + hover class
-        updateButton.style.color = '#d45ca2';
-        updateButton.classList.remove('learner-mode-btn');
-        updateButton.classList.add('teacher-mode-btn');
-
-        // Cert button
-        certButton.style.color = teacherColor;
-        certButton.classList.remove('learner-mode-btn');
-        certButton.classList.add('teacher-mode-btn');
-
-        // Placeholder colors for inputs
-        document.querySelectorAll('#teachSkillInput, #learnSkillInput, #updateOldName, #updateNewName, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName')
-        .forEach(el => el.style.setProperty('--placeholder-color', '#d45ca2'));
-
-    } else {
-        const learnerColor = '#45aac6';
-        // Header gradient
-        header.style.background = 'linear-gradient(135deg, #45aac6ff 0%, #6a11cb 100%)';
-        
-        // Mode label text
-        if (modeLabel) modeLabel.textContent = 'Learner Mode';
-
-        // Dashboard message under toggle
-        dashboardMessage.textContent = "You're in Learner Mode. Toggle to Teacher Mode to switch.";
-        dashboardMessage.style.color = 'white';
-        dashboardMessage.style.display = 'block'; // force visibility
-
-        // Update button color + hover class
-        updateButton.style.color = '#45aac6';
-        updateButton.classList.remove('teacher-mode-btn');
-        updateButton.classList.add('learner-mode-btn');
-
-        // Cert button
-        certButton.style.color = learnerColor;
-        certButton.classList.remove('teacher-mode-btn');
-        certButton.classList.add('learner-mode-btn');
-
-        // Placeholder colors for inputs
-        document.querySelectorAll('#teachSkillInput, #learnSkillInput, #updateOldName, #updateNewName, #getCertificatesUserID, #deleteSkillUserID, #deleteSkillName')
-            .forEach(el => el.style.setProperty('--placeholder-color', '#45aac6'));
-    }
-}
     setMode(false);
-    renderSkills(); 
+    renderSkills();
 
     // Event Listener
     modeSwitch.addEventListener('change', () => {
+        currentView = modeSwitch.checked ? "teacher" : "learner";
         setMode(modeSwitch.checked);
     });
 
@@ -429,6 +938,7 @@ function setMode(isTeacher) {
             mainSection.classList.remove("hidden");
             signupForm.parentElement.classList.remove("hidden");
             loginSection.classList.add("hidden");
+            setMode(false);
             mainSection.scrollIntoView({ behavior: "smooth" });
             signupForm.scrollIntoView({ behavior: "smooth" });
         });

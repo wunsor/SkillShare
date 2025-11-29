@@ -172,144 +172,212 @@
             <input type="checkbox" id="modeSwitch">
             <span class="slider round"></span>
         </label>
-        <!-- This is where the message will appear -->
         <p id="dashboardMessage">You're in Learner Mode. Toggle to Teacher Mode to switch.</p>
+
+        <!-- Find Person / Find Teacher/Learner -->
+<!-- Find Person / Find Teacher/Learner -->
+<div id="findPersonContainer" style="margin-top: 20px;">
+    <h2 id="findPersonHeading">Find Teacher</h2>
+    <input type="text" id="findSkillName" placeholder="Skill Name">
+
+    <!-- Available Day Dropdown -->
+    <select id="findSkillDay" class="find-day-dropdown">
+    <option value="" disabled selected>Available Day</option>
+    <option value="Monday">Monday</option>
+    <option value="Tuesday">Tuesday</option>
+    <option value="Wednesday">Wednesday</option>
+    <option value="Thursday">Thursday</option>
+    <option value="Friday">Friday</option>
+    <option value="Saturday">Saturday</option>
+    <option value="Sunday">Sunday</option>
+    </select>
+
+    <br><br>  
+    <button id="findUserBtn" class="btn learner-mode-btn" style="border-radius: 8px; padding: 10px 22px;">Find!</button>
+
+    <table id="findUsersTable" class="hidden" border="1" style="margin-top: 10px;">
+        <thead>
+            <tr>
+                <th>Names</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+</div>
+
+<div id="findSkillsTaughtContainer" style="margin-top: 30px;">
+    <h2>Popular Skills being Taught</h2>
+    <button id="findSkillsTaughtBtn" class="btn learner-mode-btn" style="border-radius: 8px; padding: 10px 22px;">Find Skills Taught</button>
+
+    <table id="findSkillsTaughtTable" class="hidden" border="1" style="margin-top: 10px; width: 100%;">
+        <thead>
+            <tr>
+                <th>Skill Name</th>
+                <th>Number of People Teaching</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+</div>
+
+<div id="findRatingsContainer">
+    <h2>Skills With Average Teaching Proficiency higher than:</h2>
+
+    <input type="number" id="findRating" placeholder="Threshold Teaching Proficiency" class="left-panel-input-transparent"/>
+
+    <button id="ratingsUserBtn" class="left-panel-btn">Find Skills</button>
+
+    <table id="findRatingsTable" class="left-panel-table hidden">
+        <thead>
+            <tr>
+                <th>Skill Name</th>
+                <th>Average Proficiency</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+</div>
+
+<div id="findProjectionContainer" style="margin-top: 30px;">
+    <h2>View Projection of Pairing Details</h2>
+
+    <!-- Multi-Select Column Dropdown -->
+    <div class="multiselect" id="projectionDropdown">
+        <div class="selectBox" id="projectionSelectBox">
+            <select class="left-panel-input-transparent">
+                <option>Select Columns</option>
+            </select>
+            <div class="overSelect"></div>
+        </div>
+        <div id="projectionCheckboxes" class="checkbox-list hidden">
+            <label><input type="checkbox" value="MEETINGID"/> Meeting Id</label>
+            <label><input type="checkbox" value="MEETINGTIME"/> Meeting Time</label>
+            <label><input type="checkbox" value="LOCATIONNAME"/> Location Name</label>
+            <label><input type="checkbox" value="PARTNERNAME"/> Partner Name</label>
+            <label><input type="checkbox" value="PARTNERCONTACT"/> Partner Contact</label>
+        </div>
+    </div>
+
+    <button id="findProjectionBtn" class="left-panel-btn" style="margin-top: 10px;">
+        View Projection
+    </button>
+
+    <table id="projectionTable" class="left-panel-table hidden" style="margin-top: 15px;">
+        <thead>
+            <tr id="projectionHeaderRow"></tr>
+        </thead>
+        <tbody id="projectionBody"></tbody>
+    </table>
+</div>
+
+
+
     </div>
 
     <div class="right-panel">
         <div id="dashboard">
             <h2>Update Info</h2>
-            <input type="text" id="updateOldName" placeholder="Old Name">
             <input type="text" id="updateNewName" placeholder="New Name">
+            <input type="text" id="updateNewPhone" placeholder="New PhoneNumber">
             <button id="updateBtn" class="btn learner-mode-btn">Update</button>
-            <p id="updateNameResultMsg" style="margin-top: 10px; color: lightgreen;"></p>
+            <p id="updateNameResultMsg" style="margin-top: 8px; color: lightgreen;"></p>
 
 
-            <div id="skillDisplayContainer">
-                <h3>Your Skills</h3>
+            <div id="skillDisplayContainer" style="margin-top:-20px;">
+                <h2>Your Skills</h2>
                 <ul id="displaySkillsList" class="skill-list"></ul>
                 <p id="noSkillsMsg" style="color: gray;"></p>
             </div>
 
 
             <h2>Get Certificates</h2>
-            <!-- <input type="text" id="getCertificatesUserID" placeholder="UserID"> -->
+
+            <!-- Date Range Filter UI -->
+            <div id="certificateFilters" style="margin-bottom: 10px; color: white;">
+                <p style="margin: 0 0 20px 0;">Select Certificate in the date range:</p>
+
+                <div class="filter-row" style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
+                    <!-- First Comparison -->
+                    <select id="dateFilter1Comparator" class="filter-select">
+                        <option value="<"><</option>
+                        <option value="<="><=</option>
+                        <option value="=">=</option>
+                        <option value=">=">>=</option>
+                        <option value=">">></option>
+                    </select>
+
+                    <input type="date" id="dateFilter1Value" class="filter-date">
+                </div>
+
+                <!-- Operator: AND/OR -->
+                <div class="filter-row" style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
+                    <select id="dateLogicOperator" class="filter-select">
+                        <option value="AND">AND</option>
+                        <option value="OR">OR</option>
+                    </select>
+                </div>
+
+                <div class="filter-row" style="display: flex; gap: 10px; align-items: center;">
+                    <!-- Second Comparison -->
+                    <select id="dateFilter2Comparator" class="filter-select">
+                        <option value="<"><</option>
+                        <option value="<="><=</option>
+                        <option value="=">=</option>
+                        <option value=">=">>=</option>
+                        <option value=">">></option>
+                    </select>
+
+                    <input type="date" id="dateFilter2Value" class="filter-date">
+                </div>
+            </div>
+
             <button id="certificatesBtn" class="btn learner-mode-btn">Get Certificates!</button>
-            
-            <table id="certificatesTable" border="1">
+
+            <table id="certificatesTable" class="hidden" border="1">
                 <thead>
-                  <tr>
-                    <th>Certificate ID</th>
-                    <th>Title</th>
-                    <th>Issued Date</th>
-                  </tr>
+                    <tr>
+                        <th>Certificate ID</th>
+                        <th>Title</th>
+                        <th>Issued Date</th>
+                    </tr>
                 </thead>
-              
-                <tbody>
-                  <!-- Rows will be inserted here dynamically -->
-                </tbody>
+                <tbody></tbody>
             </table>
+                    <!-- Most Unique Category -->
+<h2>Get Most Unique Category</h2>
+<button id="uniqueCategoryBtn" class="btn">Get Category!</button>
+
+<table id="uniqueCategoryTable" class = "hidden" border="1">
+    <thead>
+      <tr>
+        <th>Category Name</th>
+      </tr>
+    </thead>
+    <tbody>
+    </tbody>
+</table>
+
+<!-- Teachers Teaching All Skills -->
+<h2>Get Teachers Teaching All</h2>
+<button id="getTeachersBtn" class="btn">Get Teachers!</button>
+
+<table id="getTeachersTable" class = "hidden" border="1">
+    <thead>
+      <tr>
+        <th>Teachers</th>
+      </tr>
+    </thead>
+    <tbody>
+    </tbody>
+</table>
               
         </div>
+
     </div>
 </section>
-
-<!-- ====================== FIND SECTION ====================== -->
-
-<section id="findSection" class = "hidden">
-    <div class="left-panel">
-        <h2>Find Person</h2>
-        <input type="text" id="findSkillName" placeholder="Skill Name">
-        <input type="text" id="findSkillDay" placeholder="Available Day">
-        <br>
-        <label>
-            <input type="checkbox" id="findBooleanIsTeacher">
-            User is a Teacher?
-          </label>
-        <br>  
-        <button id="findUserBtn" class="btn">Find a User</button>
-        
-        <table id="findUsersTable" border="1">
-            <thead>
-              <tr>
-                <th>Names</th>
-              </tr>
-            </thead>
-          
-            <tbody>
-              <!-- Rows will be inserted here dynamically -->
-            </tbody>
-        </table>
-
-        <h2>Find Number of Skills Taught</h2>
-        <button id="findUserBtnn" class="btn">Find Skills Taught</button>
-        
-        <table id="findSkillsTaughtTable" border="1">
-            <thead>
-              <tr>
-                <th>Skill Name</th>
-                <th>Number of People Teaching</th>
-              </tr>
-            </thead>
-          
-            <tbody>
-              <!-- Rows will be inserted here dynamically -->
-            </tbody>
-        </table>
-
-        <h2>Find Skills With Higher Average Rating</h2>
-        <input type="number" id="findRating" placeholder="rating">
-        <button id="ratingsUserBtn" class="btn">Find Ratings</button>
-        
-        <table id="findRatingsTable" border="1">
-            <thead>
-              <tr>
-                <th>Skill Name</th>
-                <th>Average Proficiency</th>
-              </tr>
-            </thead>
-          
-            <tbody>
-              <!-- Rows will be inserted here dynamically -->
-            </tbody>
-        </table>
-    </div>
-
-    <div class="right-panel">
-            <h2>Get Most Unique Category</h2>
-            <button id="uniqueCategoryBtn" class="btn">Get Category!</button>
-            
-            <table id="uniqueCategoryTable" border="1">
-                <thead>
-                  <tr>
-                    <th>Category Name</th>
-                  </tr>
-                </thead>
-              
-                <tbody>
-                  <!-- Rows will be inserted here dynamically -->
-                </tbody>
-            </table>
-
-            <h2>Get Teachers Teaching All</h2>
-            <button id="getTeachersBtn" class="btn">Get Teachers!</button>
-            
-            <table id="getTeachersTable" border="1">
-                <thead>
-                  <tr>
-                    <th>Teachers</th>
-                  </tr>
-                </thead>
-              
-                <tbody>
-                  <!-- Rows will be inserted here dynamically -->
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-
-
-    <script src="scripts.js"></script>
+<script src="scripts.js"></script>
 </body>
 </html>
