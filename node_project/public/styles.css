@@ -1015,3 +1015,41 @@ body.learner-mode #displaySkillsList li {
 .left-panel {
     margin-left: 2%;   /* small left margin */
 }
+
+.multiselect {
+    width: 100%;
+}
+
+.selectBox {
+    position: relative;
+}
+
+.selectBox select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.5);
+    background-color: rgba(255,255,255,0.1);
+    color: white;
+}
+
+.overSelect {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+}
+
+.checkbox-list {
+    background-color: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 6px;
+    margin-top: 4px;
+    padding: 8px;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.checkbox-list label {
+    display: block;
+    padding: 5px;
+    color: white;
+}

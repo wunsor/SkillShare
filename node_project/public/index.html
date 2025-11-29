@@ -241,6 +241,39 @@
     </table>
 </div>
 
+<div id="findProjectionContainer" style="margin-top: 30px;">
+    <h2>View Projection of Pairing Details</h2>
+
+    <!-- Multi-Select Column Dropdown -->
+    <div class="multiselect" id="projectionDropdown">
+        <div class="selectBox" id="projectionSelectBox">
+            <select class="left-panel-input-transparent">
+                <option>Select Columns</option>
+            </select>
+            <div class="overSelect"></div>
+        </div>
+        <div id="projectionCheckboxes" class="checkbox-list hidden">
+            <label><input type="checkbox" value="MEETINGID"/> Meeting Id</label>
+            <label><input type="checkbox" value="MEETINGTIME"/> Meeting Time</label>
+            <label><input type="checkbox" value="LOCATIONNAME"/> Location Name</label>
+            <label><input type="checkbox" value="PARTNERNAME"/> Partner Name</label>
+            <label><input type="checkbox" value="PARTNERCONTACT"/> Partner Contact</label>
+        </div>
+    </div>
+
+    <button id="findProjectionBtn" class="left-panel-btn" style="margin-top: 10px;">
+        View Projection
+    </button>
+
+    <table id="projectionTable" class="left-panel-table hidden" style="margin-top: 15px;">
+        <thead>
+            <tr id="projectionHeaderRow"></tr>
+        </thead>
+        <tbody id="projectionBody"></tbody>
+    </table>
+</div>
+
+
 
     </div>
 

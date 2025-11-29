@@ -350,6 +350,7 @@ async function findPerson() {
     }
 }
 
+
 //Finds skills taught
 async function findSkills() {
     const table = document.getElementById('findSkillsTaughtTable');
@@ -582,6 +583,72 @@ function renderSkills() {
     });
 }
 
+async function handleProjectionClick() {
+    const checkboxes = document.querySelectorAll("#projectionCheckboxes input[type='checkbox']");
+    const selectedColumns = [];
+    const columnFlags = {};
+
+    // Build selected columns + include/exclude flags
+    checkboxes.forEach(cb => {
+        const col = cb.value;
+        if (cb.checked) selectedColumns.push(col);
+        columnFlags[col] = cb.checked ? "1" : "0";
+    });
+
+    if (selectedColumns.length === 0) {
+        alert("Please select at least one column.");
+        return;
+    }
+
+    const userID = window.currentUserID || 1;
+
+    // Build query
+    const query = new URLSearchParams({
+        userID,
+        meetingID: columnFlags["MEETINGID"],
+        meetingTime: columnFlags["MEETINGTIME"],
+        locationName: columnFlags["LOCATIONNAME"],
+        partnerName: columnFlags["PARTNERNAME"],
+        partnerContact: columnFlags["PARTNERCONTACT"]
+    }).toString();
+
+    console.log("Requesting → /view-pairing-info?" + query);
+
+    // Fetch from backend
+    const response = await fetch(`/view-pairing-info?${query}`);
+    const json = await response.json();
+    const data = json.data || [];
+
+    // Render table
+    const table = document.getElementById("projectionTable");
+    const thead = document.getElementById("projectionHeaderRow");
+    const tbody = document.getElementById("projectionBody");
+
+    thead.innerHTML = "";
+    tbody.innerHTML = "";
+
+    // Header row
+    selectedColumns.forEach(col => {
+        const th = document.createElement("th");
+        th.textContent = col;
+        thead.appendChild(th);
+    });
+
+    // Rows
+    data.forEach(row => {
+        const tr = document.createElement("tr");
+        selectedColumns.forEach(col => {
+            const td = document.createElement("td");
+            td.textContent = row[col];
+            tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+    });
+
+    table.classList.remove("hidden");
+}
+
+
 
 // This is needed coz when its hidden and you try to load then it always gives null afterwards
 // so put all event listener creation stuff here pls
@@ -596,7 +663,7 @@ function setMode(isTeacher) {
 
     // Buttons that should follow mode styling
     const buttons = document.querySelectorAll(
-        '#updateBtn, #certificatesBtn, #findUserBtn, #findSkillsTaughtBtn, #ratingsUserBtn, #uniqueCategoryBtn, #getTeachersBtn'
+        '#findProjectionBtn, #updateBtn, #certificatesBtn, #findUserBtn, #findSkillsTaughtBtn, #ratingsUserBtn, #uniqueCategoryBtn, #getTeachersBtn'
     );
 
     // Certificate filters
@@ -706,6 +773,66 @@ function setMode(isTeacher) {
 
 
 document.addEventListener('DOMContentLoaded', () => {
+
+// Toggle dropdown
+document.getElementById("projectionSelectBox").addEventListener("click", function () {
+    const box = document.getElementById("projectionCheckboxes");
+    box.classList.toggle("hidden");
+});
+
+// Entry button
+document.getElementById("findProjectionBtn").addEventListener("click", async () => {
+    const checkboxes = document.querySelectorAll("#projectionCheckboxes input[type='checkbox']");
+    
+    const selected = [];
+    checkboxes.forEach(cb => {
+        if (cb.checked) selected.push(cb.value);
+    });
+
+    if (selected.length === 0) {
+        alert("Please select at least one column.");
+        return;
+    }
+
+    // Fetch projection from backend
+    const resp = await fetch("/projection", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ columns: selected })
+    });
+
+    const data = await resp.json();
+
+    const table = document.getElementById("projectionTable");
+    const thead = document.getElementById("projectionHeaderRow");
+    const tbody = document.getElementById("projectionBody");
+
+    // Clear existing table
+    thead.innerHTML = "";
+    tbody.innerHTML = "";
+
+    // Create headers
+    selected.forEach(col => {
+        const th = document.createElement("th");
+        th.textContent = col;
+        thead.appendChild(th);
+    });
+
+    // Create rows
+    data.forEach(row => {
+        const tr = document.createElement("tr");
+        selected.forEach(col => {
+            const td = document.createElement("td");
+            td.textContent = row[col];
+            tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+    });
+
+    table.classList.remove("hidden");
+});
+
+
     // Mode switch – when user toggles, refresh skill list
 document.getElementById("modeSwitch").addEventListener("change", renderSkills);
 
@@ -754,6 +881,8 @@ document.getElementById('login-user').addEventListener('submit', async (e) => {
     // Listening
     // ----------------------------
     checkDbConnection();
+    const getProjection = document.getElementById("findProjectionBtn");
+    if (getProjection) getProjection.addEventListener("click", handleProjectionClick);
 
     const createUserForm = document.getElementById("create-user");
     if (createUserForm) createUserForm.addEventListener("submit", createUser);
