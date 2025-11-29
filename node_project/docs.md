@@ -1,8 +1,11 @@
 # API Documentation
 
+note: these docs are outdated and may not reflect how the APIs are actually called.
+
 ## POST /create-user
 
 usage:
+
 ```
 POST /create-user
 {
@@ -18,6 +21,7 @@ POST /create-user
 response:
 
 successful creation:
+
 ```
 {
   "success": true
@@ -25,6 +29,7 @@ successful creation:
 ```
 
 unsuccessful creation:
+
 ```
 {
   "success": false,
@@ -32,10 +37,10 @@ unsuccessful creation:
 }
 ```
 
-
 ## POST /user-data
 
 usage:
+
 ```
 POST /user-data
 
@@ -59,6 +64,7 @@ POST /user-data
 response:
 
 successful creation:
+
 ```
 {
   "success": true
@@ -66,6 +72,7 @@ successful creation:
 ```
 
 unsuccessful creation:
+
 ```
 {
   "success": false,
@@ -76,6 +83,7 @@ unsuccessful creation:
 ## PUT /update-user-name
 
 usage:
+
 ```
 PUT /update-user-name
 
@@ -86,6 +94,7 @@ PUT /update-user-name
 ```
 
 response:
+
 ```
 {
   "success": <true | false>
@@ -95,6 +104,7 @@ response:
 ## DELETE /delete-skill
 
 usage:
+
 ```
 DELETE /delete-skill
 
@@ -111,11 +121,13 @@ No response. Always returns status code `204`.
 ## GET /certificates
 
 usage:
+
 ```
 GET /certificates?userID=3
 ```
 
 response:
+
 ```
 {
   "data": [
@@ -131,11 +143,13 @@ response:
 ## GET /view-pairing-info
 
 usage:
+
 ```
 GET /view-pairing-info?userID=1001&meetingID=0&meetingTime=1&locationName=0&partnerName=1&partnerContact=1
 ```
 
 response:
+
 ```
 {
   "data": [
@@ -162,11 +176,13 @@ note: any column that isn't `1` is not returned in the response.
 ## GET /selected-users
 
 usage:
+
 ```
 GET /selected-users?availableDay=Tue&skillName=Singing&booleanIsTeacher=false
 ```
 
 response:
+
 ```
 {
   "data": [
@@ -184,11 +200,13 @@ note: `booleanIsTeacher` must be set to `true` for the query to look for teacher
 ## GET /get-users-by-skills
 
 usage:
+
 ```
 GET /get-users-by-skills
 ```
 
 response:
+
 ```
 {
   "data": [
@@ -213,11 +231,13 @@ response:
 ## GET /get-skills-with-higher-average-rating
 
 usage:
+
 ```
 GET /get-skills-with-higher-average-rating?rating=3
 ```
 
 response:
+
 ```
 {
   "data": [
@@ -240,11 +260,13 @@ response:
 ## GET /get-category-with-most-unique-skills
 
 usage:
+
 ```
 GET /get-category-with-most-unique-skills
 ```
 
 response:
+
 ```
 {
   "data": [
@@ -259,6 +281,7 @@ response:
 GET /teachers-who-teach-all
 
 usage:
+
 ```
 GET /teachers-who-teach-all
 ```
