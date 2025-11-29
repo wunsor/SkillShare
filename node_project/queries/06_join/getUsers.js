@@ -18,6 +18,7 @@ async function getUsers(availableDay, skillName, userType) {
         `,
         [availableDay, skillName],
       );
+
       return result.rows;
     }).catch(() => {
       return [];
@@ -38,6 +39,7 @@ async function getUsers(availableDay, skillName, userType) {
         `,
         [availableDay, skillName],
       );
+
       return result.rows;
     }).catch(() => {
       return [];

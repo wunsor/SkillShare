@@ -40,6 +40,7 @@ async function getCertificates(userID, date1, comp1, date2, comp2, operator) {
           c.IssuedDate ${comp2} TO_DATE('${date2}', 'YYYY-MM-DD')
         )
     `, [parseInt(userID)]);
+
     return result.rows;
   }).catch(() => {
     return [];
